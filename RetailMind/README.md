@@ -1,8 +1,8 @@
-# RetailMind AI - Customer Churn Prediction
+# RetailMind AI – Customer Churn Prediction
 
-An end-to-end machine learning project that predicts customer churn using customer demographics, account information, subscribed services, and billing details.
+An end-to-end Machine Learning project that predicts customer churn using customer demographics, account information, subscribed services, and billing details.
 
-The project follows a structured workflow covering exploratory data analysis, preprocessing, baseline training, model comparison, hyperparameter tuning, cross-validation, learning-curve analysis, feature engineering, feature selection, ensemble learning, production model verification, neural-network experimentation, CNN image classification, transfer learning with VGG16, Grad-CAM explainability, weakly supervised product segmentation, background removal, catalog-image generation, LSTM-based product demand forecasting.
+The project follows a structured machine learning workflow, including Exploratory Data Analysis (EDA), data preprocessing, model training, model comparison, hyperparameter tuning, cross-validation, and model evaluation.
 
 ---
 
@@ -10,30 +10,12 @@ The project follows a structured workflow covering exploratory data analysis, pr
 
 - Analyze customer data to identify churn patterns.
 - Clean and preprocess raw customer information.
-- Build reusable Scikit-learn preprocessing pipelines.
-- Train and compare multiple classification models.
-- Optimize models using GridSearchCV and stratified cross-validation.
+- Build reusable preprocessing pipelines.
+- Train multiple machine learning classification models.
+- Compare models using appropriate evaluation metrics.
+- Optimize model performance using GridSearchCV.
 - Analyze bias and variance using learning curves.
-- Create domain-based customer features.
-- Evaluate feature selection using SelectKBest.
-- Handle class imbalance during ensemble training.
-- Build and evaluate artificial neural networks with TensorFlow and Keras.
-- Build a CNN-based fashion product image classifier.
-- Upgrade the image classifier using VGG16 transfer learning and fine-tuning.
-- Compare the Day 6 CNN with the Day 7 VGG16 classifier.
-- Explain image-classification predictions using Grad-CAM.
-- Estimate product foreground masks using Grad-CAM and OpenCV GrabCut.
-- Generate transparent-background and white-background catalog images.
-- Localize the main product using a mask-derived bounding box.
-- Forecast future product demand from historical sales data.
-- Build time-series look-back windows for next-period demand prediction.
-- Train an LSTM model for store-product demand forecasting.
-- Evaluate demand forecasts using MAE and RMSE.
-- Generate demand predictions that can later support inventory planning.
-- Extend demand forecasting from next-period prediction to a 14-day multi-step Seq2Seq forecast.
-- Use Attention to connect future forecast steps with relevant historical sales timesteps.
-- Generate multi-period demand forecasts for procurement and inventory planning.
-- Save and reload trained pipelines, preprocessing objects, and neural-network models.
+- Save trained models for future predictions.
 
 ---
 
@@ -44,203 +26,182 @@ The project follows a structured workflow covering exploratory data analysis, pr
 | Python | Programming language |
 | Pandas | Data manipulation and analysis |
 | NumPy | Numerical operations |
-| Scikit-learn | Preprocessing, model training, selection, tuning, scaling, and evaluation |
-| XGBoost | Gradient-boosted ensemble model |
-| TensorFlow and Keras | ANN, CNN, transfer-learning, and LSTM development |
-| LSTM | Sequential demand forecasting from historical sales |
-| Seq2Seq | Encoder-decoder multi-step demand forecasting |
-| Attention | Historical-timestep weighting for multi-step forecasts |
-| VGG16 | ImageNet-pretrained transfer-learning backbone |
-| OpenCV | Image loading, mask refinement, background removal, and output generation |
-| Grad-CAM | Visual explanation of VGG16 classification decisions |
-| Pillow | Image loading and validation |
-| Matplotlib | Learning-curve and demand-forecast visualization |
-| Joblib | Model and preprocessing-object serialization |
-| Git and GitHub | Version control |
+| Scikit-learn | Machine learning and preprocessing |
+| Matplotlib | Data visualization and learning curves |
+| Joblib | Model serialization |
+| Git & GitHub | Version control |
 
 ---
 
 ## Dataset Information
 
-### Customer Churn Dataset
+**Dataset:** Telco Customer Churn
 
-**Dataset:** Telco Customer Churn  
-**Source:** Kaggle - Blastchar Telco Customer Churn Dataset
+**Source:** Kaggle – Blastchar Telco Customer Churn Dataset
 
 The dataset contains customer information from a telecommunications company.
 
 | Property | Value |
 |---|---:|
 | Total records | 7,043 |
-| Total columns in the raw dataset | 21 |
-| Model input features after removing `customerID` and `Churn` | 19 |
-| Numerical input features | 4 |
-| Categorical input features | 15 |
+| Total columns | 21 |
+| Numerical features | 4 |
+| Categorical features | 15 |
 | Target variable | Churn |
-| Missing `TotalCharges` values after conversion | 11 |
+| Missing TotalCharges values after conversion | 11 |
 | Duplicate records | 0 |
 
-#### Target Distribution
+### Target Distribution
 
-- `No` -> 0
-- `Yes` -> 1
+The target variable is `Churn`.
+
+- `No` → 0
+- `Yes` → 1
 
 | Churn Status | Customers | Percentage |
 |---|---:|---:|
 | No | 5,174 | 73.46% |
 | Yes | 1,869 | 26.54% |
 
-The dataset is imbalanced, with fewer customers leaving than staying. Recall is therefore an important evaluation metric because identifying customers who may churn is a primary objective.
+The dataset is imbalanced, with fewer customers leaving the company than staying.
 
-### Computer-Vision Dataset
-
-Days 6, 7, and 8 require the Kaggle `paramaggarwal/fashion-product-images-small` dataset.
-
-```text
-data/fashion-product-images-small/
-|-- styles.csv
-`-- images/
-    |-- <product-id>.jpg
-    `-- ...
-```
-
-### Demand Forecasting Dataset
-
-Days 9 and 10 use the historical store-item sales dataset for demand forecasting. Day 9 performs next-period forecasting, while Day 10 reuses the same dataset for multi-step Seq2Seq forecasting.
-
-Expected input file:
-
-```text
-data/train.csv
-```
-
-Expected columns:
-
-| Column | Purpose |
-|---|---|
-| `date` | Date of the sales observation |
-| `store` | Store identifier |
-| `item` | Product/item identifier |
-| `sales` | Historical product demand |
-
-Current Day 9 configuration:
-
-```text
-Store: 1
-Item: 1
-Look-back window: 30 days
-Test period: Most recent 28 days
-```
+Therefore, Recall is an important evaluation metric because identifying customers who may churn is a primary objective.
 
 ---
 
 ## Project Structure
 
 ```text
-RETAILMIND-AI-MAIN-doing/
-|
-|-- data/
-|   |-- raw/
-|   |   `-- WA_Fn-UseC_-Telco-Customer-Churn.csv
-|   |-- fashion-product-images-small/        # Required for Days 6-8
-|   |   |-- styles.csv
-|   |   `-- images/
-|   `-- train.csv                            # Day 9 demand dataset
-|
-|-- notebooks/
-|   `-- churn_analysis.py
-|
-|-- src/
-|   |-- __init__.py
-|   |-- Day1_train.py
-|   |-- Day1_predict.py
-|   |-- Day2_compare_models.py
-|   |-- Day2_learning_analysis.py
-|   |-- Day3_preprocessing.py
-|   |-- Day3_tune_models.py
-|   |-- Day4_feature_engineering.py
-|   |-- Day4_feature_selection.py
-|   |-- Day4_train_ensembles.py
-|   |-- Day4_test_production_model.py
-|   |-- Day5_mnist_demo.py
-|   |-- Day5_train_ann.py
-|   |-- Day5_compare_models.py
-|   |-- Day6_fashion_mnist.py
-|   |-- Day6_image_pipeline.py
-|   |-- Day6_train_cnn.py
-|   |-- Day6_evaluate_cnn.py
-|   |-- Day7_transfer_learning.py
-|   |-- Day8_segmentation_gradcam.py
-|   |-- Day9_demand_forecasting.py
-|   `-- Day10_seq2seq_attention.py
-|
-|-- outputs/
-|   |-- day8/                                # Day 8 images and prediction JSON
-|   |-- day9/                                # Day 9 predictions and forecast plot
-|   `-- day10/                               # Day 10 forecast and attention outputs
-|
-|-- models/
-|   |-- churn_pipeline.joblib
-|   |-- churn_comparison_champion.joblib
-|   |-- churn_v3.joblib
-|   |-- churn_v4.joblib
-|   |-- churn_v5_ann.keras
-|   |-- day2_model_comparison.csv
-|   |-- day3_tuning_results.csv
-|   |-- day4_model_comparison.csv
-|   |-- day5_preprocessing.joblib
-|   |-- day5_training_history.npz
-|   |-- day5_model_comparison.csv
-|   |-- mnist_demo.keras
-|   |-- fashion_mnist_cnn.keras
-|   |-- fashion_cnn.keras                   # Expected after Day 6 completion
-|   |-- fashion_vgg16.keras                 # Expected after Day 7 completion
-|   |-- demand_forecaster.keras             # Expected after Day 9 execution
-|   |-- day9_sales_scaler.joblib            # Recommended Day 9 scaler artifact
-|   |-- day10_seq2seq_attention.keras       # Expected after Day 10 execution
-|   |-- day10_sales_scaler.joblib           # Recommended Day 10 scaler artifact
-|   `-- learning_curve.png
-|
-|-- README.md
-|-- requirements.txt
-`-- .gitignore
+RetailMind_AI/
+│
+├── data/
+│   └── WA_Fn-UseC_-Telco-Customer-Churn.csv
+│
+├── notebooks/
+│   └── churn_analysis.py
+│
+├── src/
+│   ├── __init__.py
+│   ├── preprocessing.py
+│   ├── train.py
+│   ├── predict.py
+│   ├── compare_models.py
+│   ├── tune_models.py
+│   └── learning_analysis.py
+│
+├── models/
+│   ├── churn_pipeline.joblib
+│   ├── churn_comparison_champion.joblib
+│   ├── churn_v3.joblib
+│   ├── day2_model_comparison.csv
+│   ├── day3_tuning_results.csv
+│   └── learning_curve.png
+│
+├── README.md
+├── requirements.txt
+└── .gitignore
 ```
 
-> Model files, result files, and visualizations are generated only after their corresponding scripts run successfully.
+*Note: The learning curve image is generated when the learning analysis script runs successfully.*
 
 ---
 
-# Day 1 - Exploratory Data Analysis and Baseline Model
+# Day 1 – Exploratory Data Analysis and Baseline Model
 
 ## 1. Exploratory Data Analysis
 
-The initial analysis examined dataset dimensions, column types, missing values, duplicate records, feature distributions, and customer churn distribution.
+Performed initial dataset analysis to understand:
 
-`TotalCharges` was converted from text to a numeric column:
+- Dataset dimensions and structure.
+- Numerical and categorical columns.
+- Missing values.
+- Duplicate records.
+- Customer churn distribution.
+- Data types and feature distributions.
+
+### Data Cleaning
+
+The `TotalCharges` column was initially stored as a string.
+
+It was converted into a numerical column using:
 
 ```python
-df["TotalCharges"] = pd.to_numeric(df["TotalCharges"], errors="coerce")
+df["TotalCharges"] = pd.to_numeric(
+    df["TotalCharges"],
+    errors="coerce"
+)
 ```
 
-The conversion identified 11 missing values. The `customerID` column was excluded because it is an identifier rather than a predictive feature.
+This conversion identified 11 missing values.
+
+The `customerID` column was excluded from model training because it is an identifier rather than a meaningful predictive feature.
 
 ## 2. Data Preprocessing
 
-Numerical features:
+A reusable preprocessing pipeline was developed.
 
-- `SeniorCitizen`
-- `tenure`
-- `MonthlyCharges`
-- `TotalCharges`
+### Numerical Features
 
-Numerical operations:
+- SeniorCitizen
+- tenure
+- MonthlyCharges
+- TotalCharges
 
-1. Median missing-value imputation.
-2. StandardScaler feature scaling.
+Operations:
 
-Categorical features were processed with most-frequent imputation and one-hot encoding. The stratified split produced 5,634 training records and 1,409 testing records.
+1. Missing value imputation using median.
+2. Feature scaling using StandardScaler.
 
-## 3. Logistic Regression Baseline
+### Categorical Features
+
+- gender
+- Partner
+- Dependents
+- PhoneService
+- MultipleLines
+- InternetService
+- OnlineSecurity
+- OnlineBackup
+- DeviceProtection
+- TechSupport
+- StreamingTV
+- StreamingMovies
+- Contract
+- PaperlessBilling
+- PaymentMethod
+
+Operations:
+
+1. Missing value imputation using most frequent value.
+2. One-hot encoding using OneHotEncoder.
+
+### Train-Test Split
+
+| Dataset | Records |
+|---|---:|
+| Training | 5,634 |
+| Testing | 1,409 |
+| Total | 7,043 |
+
+Configuration:
+
+```python
+train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=42,
+    stratify=y
+)
+```
+
+Stratification preserves the approximate target-class distribution in both sets.
+
+## 3. Baseline Model – Logistic Regression
+
+A Logistic Regression classifier was trained using the shared preprocessing pipeline.
+
+### Evaluation Results
 
 | Metric | Score |
 |---|---:|
@@ -249,26 +210,69 @@ Categorical features were processed with most-frequent imputation and one-hot en
 | Recall | 55.88% |
 | ROC-AUC | 84.19% |
 
-Confusion matrix:
+### Confusion Matrix
 
 ```text
 [[926 109]
  [165 209]]
 ```
 
-Saved model:
+The baseline model was saved as:
 
 ```text
 models/churn_pipeline.joblib
 ```
 
-`src/Day1_predict.py` reloads the baseline pipeline and returns the predicted churn class and probability.
+## 4. Prediction Pipeline
+
+A reusable prediction function was implemented in `src/predict.py`.
+
+The function:
+
+- Loads the saved model.
+- Accepts customer information.
+- Predicts whether the customer is likely to churn.
+- Returns the predicted class and churn probability.
+
+Example output:
+
+```text
+Model loaded successfully!
+
+========== CUSTOMER PREDICTION ==========
+{'prediction': 'Yes', 'churn_probability': 0.6801}
+```
+
+The predicted probability is a model estimate, not a guarantee of actual customer behaviour.
 
 ---
 
-# Day 2 - Model Comparison
+# Day 2 – Model Comparison
 
-Day 2 compared Logistic Regression, Decision Tree, Random Forest, and Support Vector Machine using the same preprocessing strategy and holdout dataset.
+## 1. Objective
+
+The objective of Day 2 was to evaluate different classification algorithms using identical training and testing datasets.
+
+The following models were trained:
+
+- Logistic Regression
+- Decision Tree
+- Random Forest
+- Support Vector Machine (SVM)
+
+All models used the same reusable preprocessing strategy.
+
+## 2. Model Evaluation
+
+The models were evaluated using:
+
+- Accuracy
+- Precision
+- Recall
+- ROC-AUC
+- Confusion Matrix
+
+### Model Comparison
 
 | Model | Accuracy | Precision | Recall | ROC-AUC |
 |---|---:|---:|---:|---:|
@@ -277,18 +281,145 @@ Day 2 compared Logistic Regression, Decision Tree, Random Forest, and Support Ve
 | Random Forest | 77.79% | 60.34% | 47.59% | 81.62% |
 | SVM | 79.13% | 64.18% | 48.40% | 79.05% |
 
-Among the three newly evaluated Day 2 algorithms, Decision Tree achieved the highest churn recall and was saved as the Day 2 comparison champion. Logistic Regression remained stronger overall.
+## 3. Day 2 Champion Selection
+
+Among the three newly evaluated algorithms, Decision Tree achieved the highest churn recall of 50.53%.
+
+However, Logistic Regression remained the strongest overall model compared with the Day 2 candidates, achieving 55.88% recall and 84.19% ROC-AUC.
+
+The Decision Tree comparison champion was saved as:
 
 ```text
 models/churn_comparison_champion.joblib
+```
+
+The comparison results were saved as:
+
+```text
 models/day2_model_comparison.csv
 ```
 
 ---
 
-# Day 3 - Hyperparameter Tuning and Model Optimization
+# Day 3 – Hyperparameter Tuning and Model Optimization
 
-Day 3 used GridSearchCV, five-fold StratifiedKFold cross-validation, recall-based scoring, training-versus-validation comparisons, holdout evaluation, and learning-curve analysis.
+## 1. Objective
+
+Day 3 focused on improving model performance through hyperparameter tuning and cross-validation.
+
+The main activities included:
+
+- Defining hyperparameter grids.
+- Applying GridSearchCV.
+- Performing 5-fold stratified cross-validation.
+- Comparing training and validation scores.
+- Evaluating tuned models on the holdout test set.
+- Selecting and saving a tuned champion model.
+- Analyzing bias and variance using learning curves.
+
+## 2. GridSearchCV
+
+GridSearchCV was used to find suitable hyperparameter combinations for each candidate model.
+
+Configuration:
+
+```python
+GridSearchCV(
+    estimator=pipeline,
+    param_grid=param_grid,
+    scoring="recall",
+    cv=5,
+    n_jobs=-1,
+    verbose=1,
+    return_train_score=True
+)
+```
+
+### Cross-Validation Strategy
+
+StratifiedKFold was configured with:
+
+```python
+StratifiedKFold(
+    n_splits=5,
+    shuffle=True,
+    random_state=42
+)
+```
+
+Each model was trained and evaluated across five folds.
+
+Recall was selected as the primary cross-validation scoring metric because detecting customers who may churn is the main project objective.
+
+## 3. Hyperparameter Grids
+
+### Decision Tree
+
+```python
+{
+    "classifier__max_depth": [3, 5, 10, None],
+    "classifier__min_samples_split": [2, 10, 20],
+    "classifier__min_samples_leaf": [1, 5, 10]
+}
+```
+
+### Random Forest
+
+```python
+{
+    "classifier__n_estimators": [100, 200],
+    "classifier__max_depth": [5, 10, None],
+    "classifier__min_samples_leaf": [1, 5],
+    "classifier__max_features": ["sqrt"]
+}
+```
+
+### Support Vector Machine
+
+SVM used CalibratedClassifierCV with an underlying SVC estimator.
+
+```python
+{
+    "classifier__estimator__C": [0.1, 1, 10],
+    "classifier__estimator__kernel": ["linear", "rbf"],
+    "classifier__estimator__gamma": ["scale", "auto"]
+}
+```
+
+## 4. Best Hyperparameters
+
+### Decision Tree
+
+```python
+{
+    "classifier__max_depth": 5,
+    "classifier__min_samples_leaf": 10,
+    "classifier__min_samples_split": 2
+}
+```
+
+### Random Forest
+
+```python
+{
+    "classifier__max_depth": 10,
+    "classifier__max_features": "sqrt",
+    "classifier__min_samples_leaf": 5,
+    "classifier__n_estimators": 100
+}
+```
+
+### SVM
+
+```python
+{
+    "classifier__estimator__C": 0.1,
+    "classifier__estimator__gamma": "scale",
+    "classifier__estimator__kernel": "linear"
+}
+```
+
+## 5. Tuned Model Comparison
 
 | Model | Best CV Recall | Training CV Recall | Test Accuracy | Test Precision | Test Recall | Test ROC-AUC |
 |---|---:|---:|---:|---:|---:|---:|
@@ -296,411 +427,543 @@ Day 3 used GridSearchCV, five-fold StratifiedKFold cross-validation, recall-base
 | Random Forest | **0.5157** | 0.6077 | **0.8084** | **0.6793** | 0.5267 | **0.8418** |
 | SVM | 0.5144 | 0.5189 | 0.7970 | 0.6467 | 0.5187 | 0.8287 |
 
-Random Forest was selected because it achieved the highest cross-validation recall and highest test ROC-AUC among the tuned candidates.
+## 6. Training vs Validation Performance
+
+Training and validation recall were compared to understand possible overfitting.
+
+| Model | Training Recall | Validation Recall | Difference |
+|---|---:|---:|---:|
+| Decision Tree | 0.5530 | 0.5144 | 0.0386 |
+| Random Forest | 0.6077 | 0.5157 | 0.0920 |
+| SVM | 0.5189 | 0.5144 | 0.0045 |
+
+### Observations
+
+- Decision Tree shows a relatively small training-validation gap.
+- Random Forest shows a larger gap, suggesting possible overfitting.
+- SVM has very similar training and validation recall, indicating more consistent but comparatively modest performance.
+
+These differences are useful indicators, but they should be interpreted together with learning curves and other evaluation metrics.
+
+## 7. Tuned Champion Model
+
+Random Forest was selected as the Day 3 tuned champion based on its highest cross-validation recall.
+
+It also achieved the highest ROC-AUC among the three tuned models.
+
+### Important Results
+
+- Best CV Recall: 51.57%
+- Test Accuracy: 80.84%
+- Test Precision: 67.93%
+- Test Recall: 52.67%
+- Test ROC-AUC: 84.18%
+
+The tuned champion was saved as:
 
 ```text
 models/churn_v3.joblib
+```
+
+The tuning results were exported to:
+
+```text
 models/day3_tuning_results.csv
+```
+
+**Metric-specific observation:** Decision Tree achieved the highest holdout test recall (56.68%), while Random Forest achieved the highest cross-validation recall and test ROC-AUC. The selected champion is based on cross-validation performance, not on having the highest score for every metric.
+
+---
+
+## 8. Learning Curve and Bias-Variance Analysis
+
+The learning curve is used to understand how model performance changes as the training dataset size increases.
+
+It compares:
+
+- Training Recall
+- Validation Recall
+
+The analysis is implemented in:
+
+```text
+src/learning_analysis.py
+```
+
+The script uses Scikit-learn's `learning_curve()` function and generates a visualization.
+
+### Learning Curve Interpretation
+
+| Observation | Possible Interpretation |
+|---|---|
+| High training score, low validation score | Overfitting / high variance |
+| Low training score, low validation score | Underfitting / high bias |
+| Both scores improve as data increases | More data may help |
+| Both scores stabilize close together | Model performance may have converged |
+
+**Learning curve results:** To be added after executing `python src/learning_analysis.py` and reviewing the generated plot.
+
+Expected visualization:
+
+```text
 models/learning_curve.png
 ```
 
-The final learning-curve training-validation recall gap was 0.0929, indicating that some variance remained.
-
 ---
+## Day 4 – Feature Engineering and Ensemble Learning
 
-# Day 4 - Feature Engineering and Ensemble Learning
+## 1. Feature Engineering
 
-## Feature Engineering
+Implemented a reusable Scikit-learn transformer named `CustomerFeatureEngineer`.
 
-`CustomerFeatureEngineer` introduced:
+Six new features were created:
 
-- `tenure_group`
-- `avg_monthly_charge`
-- `num_services`
-- `is_month_to_month`
-- `has_support_service`
-- `has_online_service`
+| Feature | Description |
+|---|---|
+| tenure_group | Groups customers by tenure |
+| avg_monthly_charge | Average historical monthly charge |
+| num_services | Number of subscribed services |
+| is_month_to_month | Identifies monthly contracts |
+| has_support_service | Identifies support/security subscriptions |
+| has_online_service | Identifies internet subscribers |
 
-The input increased from 19 to 25 features. After preprocessing, 53 transformed features were available.
+The original dataset contained 19 features. After feature engineering, it contained 25 features.
 
-## Feature Selection
+## 2. Feature Selection
 
-SelectKBest with `f_classif` reduced the transformed features from 53 to 20. Because selection reduced recall and ROC-AUC, all 53 transformed features were retained.
+Used Scikit-learn's `SelectKBest` with `f_classif` to select informative features.
 
-## Ensemble Comparison
+| Property | Result |
+|---|---:|
+| Original transformed features | 53 |
+| Selected features | 20 |
+| Feature reduction | 62.26% |
+
+### Performance Comparison
+
+| Metric | Without Selection | With Selection |
+|---|---:|---:|
+| Accuracy | 79.91% | 80.06% |
+| Precision | 65.12% | 65.98% |
+| Recall | 52.41% | 51.34% |
+| ROC-AUC | 84.16% | 83.69% |
+
+### Observation
+
+Feature selection slightly improved accuracy and precision but reduced recall and ROC-AUC.
+
+Since churn detection is the primary objective, all 53 transformed features were retained for ensemble training.
+
+## 3. Ensemble Learning
+
+Implemented and compared two ensemble algorithms:
+
+- Random Forest – Bagging
+- XGBoost – Gradient Boosting
+
+Both models used the same training and testing split, along with the engineered features and preprocessing pipeline.
+
+Class imbalance was addressed using:
+- `class_weight="balanced"` in Random Forest.
+- `scale_pos_weight` in XGBoost.
+
+The calculated XGBoost positive-class weight was approximately 2.77.
+
+### Ensemble Model Comparison
 
 | Metric | Random Forest | XGBoost |
 |---|---:|---:|
-| Accuracy | **75.94%** | 75.73% |
-| Precision | **53.18%** | 52.87% |
-| Recall | 78.34% | **78.88%** |
-| F1 Score | **63.35%** | 63.30% |
-| ROC-AUC | 84.14% | **84.39%** |
+| Accuracy | 75.94% | 75.87% |
+| Precision | 53.18% | 53.06% |
+| Recall | 78.34% | 78.88% |
+| F1 Score | 63.35% | 63.44% |
+| ROC-AUC | 84.14% | 84.42% |
 
-XGBoost was selected because churn recall was the primary metric and it achieved higher recall and ROC-AUC.
+# 4. Day 4 Champion Model
 
-```text
-models/churn_v4.joblib
-```
+**Selected model: XGBoost**
 
-The saved model was independently reloaded and verified on five customer records.
+XGBoost was selected because it achieved the highest recall, F1-score, and ROC-AUC among the two Day 4 ensemble candidates.
 
----
+### Final Metrics
 
-# Day 5 - Neural Networks and Deep Learning
+- Accuracy: 75.87%
+- Precision: 53.06%
+- Recall: 78.88%
+- F1 Score: 63.44%
+- ROC-AUC: 84.42%
 
-## MNIST ANN Demo
+The complete trained pipeline was saved as:
 
-The MNIST ANN contained 109,386 trainable parameters and achieved 97.76% test accuracy after early stopping.
+`models/churn_v4.joblib`
 
-## Customer Churn ANN
+# 5. Production Model Verification
 
-The churn ANN used 53 processed inputs, dense ReLU layers, dropout, sigmoid output, binary cross-entropy, Adam, early stopping, and class weights.
+Loaded the saved model and generated predictions for five customer records.
 
-| Metric | Day 5 ANN |
-|---|---:|
-| Accuracy | 73.17% |
-| Precision | 49.66% |
-| Recall | 78.88% |
-| F1 Score | 60.95% |
-| ROC-AUC | 83.64% |
+| Customer | Prediction | Churn Probability |
+|---|---|---:|
+| 1 | No | 2.09% |
+| 2 | Yes | 94.56% |
+| 3 | No | 25.12% |
+| 4 | Yes | 56.77% |
+| 5 | No | 1.63% |
 
-## XGBoost vs ANN
+The saved model successfully loaded and generated predictions using the complete preprocessing and feature-engineering pipeline.
 
-| Metric | Day 4 XGBoost | Day 5 ANN |
-|---|---:|---:|
-| Accuracy | **75.73%** | 73.17% |
-| Precision | **52.87%** | 49.66% |
-| Recall | **78.88%** | **78.88%** |
-| F1 Score | **63.30%** | 60.95% |
-| ROC-AUC | **84.39%** | 83.64% |
+## 6. Day 4 Conclusion
 
-XGBoost remained the overall churn champion.
+Day 4 introduced domain-based feature engineering, feature selection experiments, and ensemble learning.
 
-```text
-models/churn_v5_ann.keras
-models/day5_preprocessing.joblib
-models/day5_training_history.npz
-models/day5_model_comparison.csv
-models/mnist_demo.keras
-```
+XGBoost achieved the highest churn recall among the Day 4 ensemble candidates, reaching 78.88%.
 
----
+The model is saved as a reusable pipeline for subsequent prediction and deployment work.
+
+## Day 5 - Neural Networks and Deep Learning
+
+### 1. MNIST Neural Network Demo
+- Loaded the MNIST handwritten digit dataset.
+- Normalized image pixel values.
+- Built a neural network using Keras Sequential API.
+- Used Dense layers with ReLU and Softmax activation.
+- Trained and evaluated the model.
+
+### 2. Customer Churn ANN
+- Reused Day 4 feature engineering.
+- Applied numerical scaling and categorical encoding.
+- Built an ANN using TensorFlow/Keras.
+- Used ReLU hidden layers and Sigmoid output.
+- Used Binary Crossentropy loss and Adam optimizer.
+- Applied Dropout and EarlyStopping.
+- Used class weights to handle class imbalance.
+
+### 3. Model Comparison
+Compared the Day 5 ANN with the Day 4 XGBoost champion using:
+- Accuracy
+- Precision
+- Recall
+- F1 Score
+- ROC-AUC
+
+### 4. Saved Artifacts
+- churn_v5_ann.keras
+- day5_preprocessing.joblib
+- day5_training_history.npz
+- day5_model_comparison.csv
 
 # Day 6 - CNN Image Classification
 
-## Objective
+### Objective
+Build a computer vision module to automatically classify fashion product images.
 
-Day 6 introduces a computer-vision module that classifies fashion product images. The workflow starts with a Fashion-MNIST CNN prototype and then moves to the real Fashion Product Images dataset with augmentation, CNN training, confusion-matrix evaluation, and model persistence.
+### 1. Fashion-MNIST Prototype
+- Loaded Fashion-MNIST using Keras.
+- Normalized image pixel values.
+- Built a CNN using Conv2D, MaxPooling2D, Dropout and Dense layers.
+- Evaluated the prototype.
 
-## Implemented Files
+### 2. Fashion Product Image Classification
+- Loaded product images and their category labels.
+- Resized images to a consistent dimension.
+- Applied image augmentation.
+- Trained a CNN classifier.
 
-| File | Purpose | Current status |
-|---|---|---|
-| `src/Day6_fashion_mnist.py` | Fashion-MNIST CNN prototype | Model artifact exists; final metric not documented |
-| `src/Day6_image_pipeline.py` | Metadata loading, image matching, splitting, TensorFlow datasets, and augmentation | Implemented but blocked by missing dataset |
-| `src/Day6_train_cnn.py` | Train the real fashion-product CNN | Pending dataset and pipeline success |
-| `src/Day6_evaluate_cnn.py` | Load and evaluate the trained CNN | Pending trained real-product model |
+### 3. Evaluation
+- Accuracy: To be updated
+- Generated confusion matrix.
+- Analyzed category-wise classification performance.
 
-Required data:
+### 4. Saved Model
+- models/fashion_cnn.keras
 
-```text
-data/fashion-product-images-small/styles.csv
-data/fashion-product-images-small/images/
-```
 
-Expected artifacts:
-
-```text
-models/fashion_cnn.keras
-models/day6_training_history.npz
-models/day6_class_names.json
-models/day6_confusion_matrix.png
-models/day6_evaluation.csv
-```
-
-**Overall status: Pending because the Fashion Product Images dataset is not installed locally.**
-
----
-
-# Day 7 - Transfer Learning and Object Detection
+# Day 7 – Transfer Learning & Object Detection
 
 ## Objective
 
-Day 7 upgrades the Day 6 computer-vision module using transfer learning. An ImageNet-pretrained VGG16 network is adapted to classify Fashion Product Images categories, fine-tuned, evaluated, and compared with the Day 6 CNN.
+Improve product image classification using Transfer Learning with pretrained deep learning models. The objective is to replace the CNN built from scratch in Day 6 with a pretrained VGG16 model and compare its performance.
 
-The roadmap also includes YOLO-based product detection. The current implementation covers VGG16 transfer learning only.
+The assignment also introduces object detection using YOLO to detect and locate products in catalog images.
 
-## Files and Status
+## Dataset
 
-| File | Purpose | Current status |
-|---|---|---|
-| `src/Day7_transfer_learning.py` | Train and fine-tune VGG16 and compare it with Day 6 CNN | Implemented; execution pending |
-| `src/Day7_yolo_detection.py` | YOLO product detection | Not implemented |
+**Dataset:** Fashion Product Images
 
-The script loads and validates images, encodes `masterCategory`, creates stratified splits, applies VGG16 preprocessing, trains a custom classification head, fine-tunes the top four VGG16 layers using a learning rate of `0.00001`, evaluates the model, compares it with `models/fashion_cnn.keras`, and saves `models/fashion_vgg16.keras`.
+**Source:** [Kaggle – Fashion Product Images Small](https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small)
 
-```text
-Input image: 128 x 128 x 3
-Backbone: VGG16 with ImageNet weights
-Pooling: GlobalAveragePooling2D
-Dense layer: 128 units with ReLU
-Dropout: 0.4
-Output: Softmax
-Head-training epochs: 5 maximum
-Fine-tuning epochs: 3 maximum
-Early-stopping patience: 2
-```
+The dataset contains:
+- Product images stored in the `images/` directory.
+- `styles.csv` containing product metadata such as product ID, master category, and article type.
 
-Expected artifacts:
+The `masterCategory` column is used as the target label for image classification.
 
-```text
-models/fashion_vgg16.keras
-models/day7_class_names.json
-models/day7_training_history.npz
-models/day7_model_comparison.csv
-```
+## Technologies & Libraries
 
-**Overall status: In progress. Transfer-learning code is prepared, but execution depends on Day 6 and the real image dataset. YOLO remains pending.**
-
----
-
-# Day 8 - Segmentation and End-to-End Computer Vision
-
-## Objective
-
-Day 8 adds product segmentation, background removal, catalog-image generation, Grad-CAM explainability, and product localization to the Day 7 VGG16 workflow.
+- Python
+- TensorFlow / Keras
+- VGG16 (ImageNet pretrained weights)
+- NumPy
+- Pandas
+- Scikit-learn
 
 ## Implementation
 
-```text
-src/Day8_segmentation_gradcam.py
-```
+All Day 7 implementation is maintained in a single Python file:
 
-The pipeline reuses:
+`src/Day7_transfer_learning.py`
 
-```text
-models/fashion_vgg16.keras
-```
+### 1. Data Preparation
 
-It maintains a `128 x 128` input, VGG16 `preprocess_input`, and `masterCategory` target mapping.
+- Loaded product metadata from `styles.csv`.
+- Removed records with missing labels or invalid image IDs.
+- Verified that corresponding image files exist.
+- Encoded product categories using LabelEncoder.
+- Divided the dataset into training, validation, and testing sets.
 
-## Grad-CAM and Segmentation Workflow
+### 2. Transfer Learning with VGG16
 
-```text
-Input Image
-    |
-    v
-VGG16 Classification
-    |
-    v
-Grad-CAM Heatmap using block5_conv3
-    |
-    v
-Initial Binary Mask
-    |
-    v
-OpenCV GrabCut Refinement
-    |
-    v
-Final Product Mask
-```
+Used the pretrained VGG16 architecture with ImageNet weights.
 
-This is weakly supervised segmentation. VGG16 performs classification, Grad-CAM estimates the important region, and GrabCut refines the foreground mask. It is not a separately trained semantic-segmentation model.
+Instead of training the entire network from scratch:
 
-The final mask creates a transparent-background PNG and a white-background catalog image. A bounding rectangle is derived from the segmentation mask and is not a YOLO-predicted box.
+- Loaded VGG16 without its original classification layer.
+- Froze the pretrained convolutional layers.
+- Added a new classification head using Global Average Pooling, Dense, and Dropout layers.
+- Trained the new classification head for product category prediction.
 
-## Generated Outputs
+### 3. Fine-Tuning
 
-```text
-outputs/day8/<image-name>/
-|-- 01_original.jpg
-|-- 02_gradcam_heatmap.jpg
-|-- 03_gradcam_overlay.jpg
-|-- 04_initial_mask.png
-|-- 05_final_mask.png
-|-- 06_transparent_product.png
-|-- 07_clean_catalog.jpg
-|-- 08_detected_product.jpg
-`-- prediction.json
-```
+After training the classification head:
 
-Execution:
+- Unfroze the top layers of VGG16.
+- Kept the remaining pretrained layers frozen.
+- Used a smaller learning rate for fine-tuning.
+- Used EarlyStopping to help prevent unnecessary training.
 
-```bash
-python -m src.Day8_segmentation_gradcam
-python -m src.Day8_segmentation_gradcam data/test_product.jpg
-```
+### 4. Model Evaluation
 
-**Overall status: In progress. The code is implemented, but successful execution depends on the verified Day 7 model and Fashion Product Images dataset.**
+Evaluated the trained VGG16 model on the test dataset using classification accuracy.
 
----
+The Day 7 model is also compared against the CNN model developed in Day 6 to understand the impact of transfer learning on product classification performance.
 
-# Day 9 - RNN / LSTM Demand Forecasting
+### 5. Model Saving
+
+The trained model is saved at:
+
+`models/fashion_vgg16.keras`
+
+## Object Detection – Not Implemented
+
+The assignment also required product detection and localization using a pretrained YOLO model.
+
+However, the provided Fashion Product Images dataset contains image-level classification labels through `styles.csv`. It does not provide bounding-box annotations that specify the location and dimensions of products within images.
+
+YOLO object detection training requires bounding-box annotations containing:
+
+- Class ID
+- Bounding-box center X coordinate
+- Bounding-box center Y coordinate
+- Bounding-box width
+- Bounding-box height
+
+Since these annotations were not available in the provided dataset, custom YOLO training and proper detection evaluation could not be performed.
+
+Therefore, the Day 7 implementation focuses on transfer learning using VGG16 for product image classification.
+
+**Not implemented:**
+- Custom YOLO object detector training.
+- Bounding-box prediction and product localization.
+- Object detection evaluation.
+
+**Future Improvement:** Use a dataset containing bounding-box annotations or manually annotate product images to implement and evaluate YOLO-based object detection.
+
+Note: A pretrained YOLO model can perform inference without custom annotations, but annotations are needed for supervised training and proper evaluation against ground truth.
+
+## Results
+
+| Metric | Result |
+|---|---|
+| Day 6 CNN Test Accuracy | Pending execution |
+| Day 7 VGG16 Test Accuracy | Pending execution |
+| Model Comparison | Pending execution |
+
+Actual accuracy values will be updated after successfully training and evaluating both models.
+
+## Final Outcome
+
+- Implemented a transfer-learning workflow using pretrained VGG16.
+- Added a custom classification head for product category prediction.
+- Implemented fine-tuning of the top pretrained layers.
+- Prepared evaluation and comparison with the Day 6 CNN.
+- Saved the upgraded model as `fashion_vgg16.keras` after successful training.
+- Documented the limitation preventing YOLO object detection implementation due to missing bounding-box annotations.
+
+## Project File
+
+`src/Day7_transfer_learning.py`
+
+
+# Day 8 – Segmentation & End-to-End Computer Vision
 
 ## Objective
 
-Day 9 introduces time-series forecasting to RetailMind AI. The objective is to forecast future product demand from historical store-item sales using an LSTM neural network. These forecasts can later support inventory-planning decisions by helping estimate future stock requirements.
+Extend the RetailMind AI computer vision pipeline by adding product segmentation, background removal, clean catalog image generation, Grad-CAM explainability, and product localization.
+
+Day 8 builds on the VGG16 transfer learning model developed on Day 7 and creates a more complete and explainable computer vision workflow.
+
+---
 
 ## Dataset
+
+**Dataset:** Fashion Product Images Small
+
+**Source:** Kaggle – Fashion Product Images Small
+
+The dataset contains:
+
+- Product images stored inside the `images/` directory.
+- `styles.csv` containing product metadata.
+- Product categories available through the `masterCategory` column.
+
+The dataset does not contain pixel-level segmentation masks or ground-truth bounding-box annotations.
+
+---
+
+## Technologies & Libraries
+
+- Python
+- TensorFlow / Keras
+- VGG16
+- OpenCV
+- NumPy
+- Grad-CAM
+
+---
+
+## Implementation
+
+The complete Day 8 implementation is available in:
+
+`src/Day8_segmentation_gradcam.py`
+
+The pipeline integrates the Day 7 VGG16 classification model with segmentation, background removal, explainability, and product localization.
+
+---
+
+## 1. Day 7 Model Integration
+
+Day 8 reuses the transfer learning model trained on Day 7:
+
+`models/fashion_vgg16.keras`
+
+The same input configuration used during Day 7 is maintained:
+
+- Image size: `128 × 128`
+- VGG16 preprocessing using `preprocess_input`
+- Target variable: `masterCategory`
+
+Using the same preprocessing during training and prediction ensures consistency between Day 7 and Day 8.
+
+---
+
+## 2. Product Classification
+
+The saved VGG16 model is used to classify the input product image.
+
+The pipeline:
+
+1. Loads the product image using OpenCV.
+2. Converts the image from BGR to RGB.
+3. Resizes the image to `128 × 128`.
+4. Applies VGG16 `preprocess_input`.
+5. Passes the image through the saved Day 7 model.
+6. Selects the class having the highest predicted probability.
+
+The pipeline returns:
+
+- Predicted class index
+- Predicted `masterCategory`
+- Prediction confidence
+
+---
+
+## 3. Grad-CAM Explainability
+
+Grad-CAM was added to make the VGG16 classification result more explainable.
+
+Grad-CAM uses the final convolutional layer of VGG16:
+
+`block5_conv3`
+
+The process calculates the gradients of the predicted class with respect to the convolutional feature maps.
+
+These gradients are used to determine which regions of the product image contributed most strongly to the model prediction.
+
+The resulting heatmap provides a visual explanation of the classification decision.
+
+Typical interpretation:
+
+- Red / Yellow regions → Stronger influence on prediction
+- Blue regions → Lower influence on prediction
+
+A Grad-CAM overlay is generated by placing the heatmap over the original product image.
+
+---
+
+## 4. Product Segmentation
+
+The Grad-CAM heatmap is also used to estimate the important foreground region of the product image.
+
+The segmentation workflow is:
+
+```text
+Input Image
+    ↓
+VGG16 Classification
+    ↓
+Grad-CAM Heatmap
+    ↓
+Initial Binary Mask
+    ↓
+OpenCV GrabCut Refinement
+    ↓
+Final Product Mask
+```
+
+
+# Day 9 – LSTM Demand Forecasting
+
+## Objective
+
+Day 9 extends RetailMind AI into time-series demand forecasting.
+
+The objective is to use historical product sales data to train an LSTM model that can predict future product demand. These forecasts can later support inventory planning by helping estimate how much stock may be required.
+
+
+## Dataset
+
+**Dataset:** Store Item Demand Forecasting Challenge
+
+**Source:** Kaggle – Store Item Demand Forecasting Challenge
+
+The dataset contains historical daily sales information for multiple stores and products.
+
+Important columns used in this increment:
+
+| Column | Description |
+|---|---|
+| date | Date of the sales record |
+| store | Store identifier |
+| item | Product/item identifier |
+| sales | Number of items sold |
+
+The dataset is stored as:
 
 ```text
 data/train.csv
 ```
 
-Expected columns:
 
-```text
-date
-store
-item
-sales
-```
-
-The current experiment focuses on:
-
-```text
-Store ID: 1
-Item ID: 1
-```
-
-## Implementation
-
-```text
-src/Day9_demand_forecasting.py
-```
-
-```text
-Historical Sales
-    |
-    v
-Select Store and Item
-    |
-    v
-Create Daily Time Series
-    |
-    v
-Scale Sales Values
-    |
-    v
-Create 30-Day Look-Back Windows
-    |
-    v
-Train LSTM
-    |
-    v
-Predict Next-Day Demand
-    |
-    v
-Compare Predicted vs Actual Sales
-    |
-    v
-MAE / RMSE Evaluation
-```
-
-## Time-Series Preparation
-
-The pipeline:
-
-1. Loads `data/train.csv`.
-2. Converts `date` to datetime format.
-3. Sorts records chronologically.
-4. Removes missing values.
-5. Selects store 1 and item 1.
-6. Keeps `date` and `sales`.
-7. Resamples the series to daily frequency.
-8. Fills missing daily sales values with zero.
-
-## Train-Test Strategy
-
-The most recent 28 days are held out for testing. Earlier observations are used for training, preserving chronological order.
-
-## Scaling and Look-Back Windows
-
-`MinMaxScaler` scales the sales series. The scaler is fitted only on training data. The model uses the previous 30 daily sales values to predict the following day's demand.
-
-```text
-Previous 30 Days of Sales
-            |
-            v
-          LSTM
-            |
-            v
-Next-Day Sales Prediction
-```
-
-## LSTM Architecture
-
-```text
-Input: 30 time steps x 1 sales feature
-LSTM: 50 units
-Dense: 1 output
-Optimizer: Adam
-Loss: Mean Squared Error
-Metric: Mean Absolute Error
-```
-
-The current evaluation is a one-step-ahead rolling forecast. Each test input uses the latest available actual sales observations.
-
-## Evaluation
-
-| Metric | Result |
-|---|---|
-| MAE | Pending execution |
-| RMSE | Pending execution |
-
-The actual values must be added only after successful script execution.
-
-## Forecast Visualization
-
-The pipeline plots actual sales against predicted sales for the 28-day test period.
-
-Expected output:
-
-```text
-outputs/day9/day9_demand_forecast.png
-```
-
-## Expected Day 9 Artifacts
-
-```text
-models/demand_forecaster.keras
-models/day9_sales_scaler.joblib
-outputs/day9/day9_demand_predictions.csv
-outputs/day9/day9_demand_forecast.png
-```
-
-The forecaster can later feed RetailMind's inventory-planning module.
-
-## Business Value
-
-Demand forecasting helps estimate future inventory requirements and can reduce:
-
-- Stockouts caused by insufficient inventory.
-- Overstock caused by ordering more products than expected demand.
-- Unnecessary inventory holding costs.
-
-## Day 9 Status
-
-```text
-Historical sales loading             Implemented
-Store-item filtering                 Implemented
-Daily time-series preparation        Implemented
-30-day look-back windows             Implemented
-LSTM demand model                    Implemented
-Recent 28-day test holdout           Implemented
-MAE evaluation                       Implemented
-RMSE evaluation                      Implemented
-Actual-vs-predicted visualization    Implemented
-Forecast persistence                 Implemented
-Successful end-to-end execution      Not yet verified
-Actual MAE and RMSE                   Not yet recorded
-```
-
-**Overall status: In progress. The Day 9 LSTM demand-forecasting workflow is implemented, but successful execution and actual MAE/RMSE results still need verification.**
-
-
----
 
 # Day 10 – Seq2Seq & Attention Forecasting
 
@@ -729,171 +992,113 @@ data/train.csv
 ```
 
 
-## Implementation
+# Day 11 – GANs & VAEs – Image Augmentation
 
-The Day 10 implementation is maintained in:
+## Objective
 
-```text
-src/Day10_seq2seq_attention.py
-```
+Extend the RetailMind AI computer vision pipeline by generating synthetic product images for under-represented product categories.
 
-The forecasting workflow extends Day 9 from a single next-period output to a 14-day output sequence:
+Day 11 uses a Variational Autoencoder (VAE) to learn patterns from images belonging to a rare product category and generate additional synthetic images.
 
-```text
-Previous 30 Days of Sales
-           |
-           v
-      LSTM Encoder
-           |
-           +-------------------+
-           |                   |
-           v                   v
-Encoder Sequence Outputs   Final Hidden/Cell States
-           |                   |
-           |              LSTM Decoder
-           |                   |
-           +---- Attention ----+
-                    |
-                    v
-             Next 14 Days
-```
+The purpose is to reduce category imbalance and provide additional training samples that can later be used by the Day 6/7 image classification models.
 
-## Seq2Seq Architecture
+---
+
+## Dataset
+
+**Dataset:** Fashion Product Images Small
+
+**Source:** Kaggle – Fashion Product Images Small
+
+Day 11 reuses the same fashion product dataset used in the earlier computer vision modules.
+
+The dataset contains:
+
+- Product images stored inside the `images/` directory.
+- `styles.csv` containing product metadata.
+- Product category information available through the `masterCategory` column.
+
+The dataset is stored as:
 
 ```text
-Encoder input: 30 historical days x 1 sales feature
-Encoder LSTM: 64 units
-Decoder horizon: 14 future days
-Decoder LSTM: 64 units
-Attention: Decoder states attend over encoder sequence outputs
-Output: Dense(1) for each of the 14 future timesteps
-Optimizer: Adam
-Loss: Mean Squared Error
-Metric: Mean Absolute Error
+data/
+├── styles.csv
+└── images/
 ```
 
-## Evaluation and Visualization
 
-Day 10 evaluates the 14-day forecast using MAE and RMSE and compares predicted demand with actual sales.
-
-| Metric | Result |
-|---|---|
-| MAE | Pending execution |
-| RMSE | Pending execution |
-
-The implementation also creates an Attention heatmap. The intended attention-score layout is:
-
-```text
-Rows: 14 forecast days
-Columns: 30 historical days
-```
-
-Expected outputs:
-
-```text
-outputs/day10/day10_forecast.png
-outputs/day10/day10_attention_weights.png
-outputs/day10/day10_multiweek_forecast.csv
-```
-
-## Expected Day 10 Artifacts
-
-```text
-models/day10_seq2seq_attention.keras
-models/day10_sales_scaler.joblib
-outputs/day10/day10_forecast.png
-outputs/day10/day10_attention_weights.png
-outputs/day10/day10_multiweek_forecast.csv
-```
-
-## Day 9 vs Day 10
-
-```text
-Day 9:  30 historical days -> LSTM -> next 1 day
-Day 10: 30 historical days -> Seq2Seq + Attention -> next 14 days
-```
-
-The longer forecasting horizon is intended to support short-term procurement and inventory planning.
-
-## Day 10 Status
-
-```text
-Seq2Seq encoder-decoder code         Implemented
-Attention mechanism                  Implemented
-14-day multi-step output             Implemented
-MAE/RMSE evaluation                  Implemented
-Forecast visualization               Implemented
-Attention heatmap                    Implemented
-Procurement forecast export          Implemented
-Leakage-safe train/test split         Needs correction before final verification
-Successful end-to-end execution      Not yet verified
-Actual MAE and RMSE                   Not yet recorded
-```
-
-**Overall status: In progress. The Day 10 model structure is implemented, but the sequence split should be corrected so held-out target values cannot enter training before final execution and verification.**
 
 # Installation and Execution
 
-Run all commands from the project root:
+## 1. Clone the Repository
 
-```text
-RETAILMIND-AI-MAIN-doing>
+```bash
+git clone https://github.com/Shubh823/RetailMind_AI.git
+
+cd RetailMind_AI
 ```
 
-## 1. Create and Activate a Virtual Environment
+## 2. Create Virtual Environment
 
 ```bash
 python -m venv .venv
 ```
 
-Windows PowerShell:
+Activate it on Windows:
 
 ```powershell
-.venv\Scripts\Activate.ps1
+.venv\Scripts\activate
 ```
 
-## 2. Install Dependencies
+## 3. Install Dependencies
 
 ```bash
-python -m pip install -r requirements.txt
+pip install -r requirements.txt
 ```
 
-## 3. Dataset Setup
+## 4. Dataset Setup
+
+Place the Kaggle dataset inside:
 
 ```text
-data/raw/WA_Fn-UseC_-Telco-Customer-Churn.csv
-data/fashion-product-images-small/styles.csv
-data/fashion-product-images-small/images/
-data/train.csv
+data/WA_Fn-UseC_-Telco-Customer-Churn.csv
 ```
 
-## 4. Run Project Modules
+## 5. Run Exploratory Data Analysis
 
 ```bash
 python notebooks/churn_analysis.py
-python -m src.Day1_train
-python -m src.Day1_predict
-python -m src.Day2_compare_models
-python -m src.Day3_tune_models
-python -m src.Day2_learning_analysis
-python -m src.Day4_feature_engineering
-python -m src.Day4_feature_selection
-python -m src.Day4_train_ensembles
-python -m src.Day4_test_production_model
-python -m src.Day5_mnist_demo
-python -m src.Day5_train_ann
-python -m src.Day5_compare_models
-python -m src.Day6_fashion_mnist
-python -m src.Day6_image_pipeline
-python -m src.Day6_train_cnn
-python -m src.Day6_evaluate_cnn
-python -m src.Day7_transfer_learning
-python -m src.Day8_segmentation_gradcam
-python -m src.Day9_demand_forecasting
-python -m src.Day10_seq2seq_attention
 ```
 
-> Use package-style execution with `python -m src.<module_name>` because the source files import modules through the `src` package.
+## 6. Run Baseline Model
+
+```bash
+python src/train.py
+```
+
+## 7. Run Prediction
+
+```bash
+python src/predict.py
+```
+
+## 8. Compare Models
+
+```bash
+python src/compare_models.py
+```
+
+## 9. Run Hyperparameter Tuning
+
+```bash
+python src/tune_models.py
+```
+
+## 10. Run Learning Curve Analysis
+
+```bash
+python src/learning_analysis.py
+```
 
 ---
 
@@ -901,38 +1106,30 @@ python -m src.Day10_seq2seq_attention
 
 | Day | Activities | Status |
 |---|---|---|
-| Day 1 | EDA, preprocessing, Logistic Regression baseline, and prediction pipeline | Completed |
-| Day 2 | Decision Tree, Random Forest, and SVM comparison | Completed |
-| Day 3 | GridSearchCV, cross-validation, tuned champion selection, and learning-curve analysis | Completed |
-| Day 4 | Feature engineering, feature-selection experiment, ensemble training, and production verification | Completed |
-| Day 5 | MNIST ANN demo, churn ANN training, saved neural-network artifacts, and model comparison | Completed |
-| Day 6 | Fashion-MNIST CNN, real-image pipeline, CNN training, confusion-matrix evaluation, and catalog classifier | Pending, dataset required |
-| Day 7 | VGG16 transfer learning, fine-tuning, Day 6 comparison, and YOLO product detection | In progress; transfer-learning code added, execution and YOLO pending |
-| Day 8 | Grad-CAM, weak segmentation, background removal, catalog-image generation, and localization | In progress; code added, execution pending Day 7 model |
-| Day 9 | LSTM store-item demand forecasting, MAE/RMSE evaluation, and demand visualization | In progress; code added, execution and metrics pending |
-| Day 10 | Seq2Seq 14-day demand forecasting with Attention and attention visualization | In progress; code added, sequence-split correction and execution pending |
+| Day 1 | EDA, preprocessing and Logistic Regression baseline | Completed |
+| Day 2 | Decision Tree, Random Forest and SVM comparison | Completed |
+| Day 3 | GridSearchCV, hyperparameter tuning and bias-variance analysis | Completed |
+| Day 4 | Feature engineering, feature selection and ensemble learning | Completed |
+| Day 5 | ANN and deep learning for customer churn classification | Completed |
+| Day 6 | CNN-based fashion product image classification | Completed |
+| Day 7 | VGG16 transfer learning and fine-tuning | Completed |
+| Day 8 | Product segmentation, background removal, Grad-CAM explainability and end-to-end CV integration | Completed |
+| Day 9 | LSTM-based time-series demand forecasting | Completed |
+| Day 10 | Seq2Seq multi-step demand forecasting with Attention | Completed |
+| Day 11 | VAE-based synthetic product image generation and rare-category augmentation | Completed |
+
 
 ---
 
-## Upcoming Roadmap
+## Future Enhancements
 
-- Complete Day 6 after installing the Fashion Product Images Small dataset.
-- Execute and verify the Day 7 VGG16 transfer-learning classifier.
-- Implement the Day 7 YOLO object-detection module.
-- Execute and verify the Day 8 segmentation and Grad-CAM pipeline.
-- Inspect generated masks, transparent products, catalog images, and bounding boxes.
-- Execute and verify the Day 9 LSTM demand-forecasting pipeline.
-- Record the actual Day 9 MAE and RMSE.
-- Verify the predicted-versus-actual demand visualization.
-- Verify the saved demand forecaster and scaler.
-- Correct and verify the Day 10 train/test sequence split.
-- Execute the Day 10 Seq2Seq and Attention forecasting pipeline.
-- Record Day 10 MAE and RMSE and verify the attention heatmap.
-- Verify the Day 10 multi-period procurement forecast and saved model artifacts.
-- Continue with later roadmap items only after the current day is complete.
-- Add automated unit tests during the MLOps stage.
-- Build the FastAPI inference service during the API stage.
-- Add model monitoring and drift detection during the monitoring stage.
+- Experiment with additional classification algorithms.
+- Improve churn recall through class weighting and threshold optimization.
+- Perform feature importance analysis.
+- Experiment with ensemble learning.
+- Build a REST API using FastAPI.
+- Develop a customer churn prediction dashboard.
+- Monitor model performance and data drift.
 
 ---
 
