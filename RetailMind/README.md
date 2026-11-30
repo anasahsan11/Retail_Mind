@@ -1667,6 +1667,308 @@ Implement transformer-based text classification using BERT for sentiment analysi
 
 **Note:** This implementation uses BERT for both sentiment analysis and ticket classification. The Day 12 classical NLP pipeline was retained as the baseline for comparison.
 
+# Day 14 – LLM Applications: Review Summarization and Product Support Chatbot
+
+### 1. Objective
+
+The objective of Day 14 was to explore Large Language Model (LLM) applications by building a product review summarization system and an AI-powered customer support chatbot.
+
+The implementation focuses on:
+
+- Summarizing customer reviews using a pretrained Hugging Face summarization model.
+- Generating product-wise review summaries.
+- Integrating the OpenAI API for chatbot responses.
+- Building a product support chatbot using product information and store policies.
+- Using prompt templates to guide chatbot responses.
+- Maintaining conversation history during a chat session.
+- Saving the pretrained summarization model locally for reuse.
+
+### 2. Dataset Information
+
+**Dataset:** Customer Reviews Dataset and Product Information and Store Policies
+
+#### 2.1. Customer Reviews Dataset
+
+**File:** `data/Reviews.csv`
+
+The existing customer reviews dataset was used for review summarization.
+
+The script identifies the review text and product ID columns from the dataset.
+
+#### 2.2. Product Information and Store Policies
+
+**File:** `data/product_policy.txt`
+
+A sample product catalog and store policy document was created for chatbot testing.
+
+It contains fictional product information, including:
+
+- Wireless Bluetooth Headphones – BTH100
+- Smart Fitness Watch – SFW200
+- Portable Bluetooth Speaker – PBS300
+- Stainless Steel Water Bottle – SWB400
+- Ergonomic Office Chair – EOC500
+
+The document also contains sample policies related to:
+
+- Shipping and delivery
+- Returns and refunds
+- Product warranties
+- Customer support
+
+These are demonstration details created for the project, not actual retail policies.
+
+### 3. Technologies and Libraries Used
+
+- Python
+- Pandas
+- Hugging Face Transformers
+- PyTorch
+- OpenAI API
+- DistilBART
+- Google Colab / VS Code
+- CSV and TXT files
+
+### 4. Implementation
+
+#### 4.1. Customer Review Summarization
+
+A pretrained Hugging Face summarization model was used to summarize customer reviews.
+
+**Model:** `sshleifer/distilbart-cnn-6-6`
+
+The model was loaded using the Transformers summarization pipeline.
+
+The implementation selects the five products with the highest number of reviews and processes up to five reviews per product.
+
+The combined review text is passed to the summarization model to generate a short summary.
+
+#### 4.2. Model Persistence
+
+The pretrained summarization model and tokenizer are saved inside:
+
+`models/day14_summarization/`
+
+Before downloading the model, the script checks whether a previously saved model exists.
+
+- If the model exists, it loads the model from the local directory.
+- Otherwise, it downloads the pretrained model and saves it locally.
+
+This avoids downloading the same model repeatedly.
+
+The summarization pipeline uses PyTorch and CPU execution (`device=-1`).
+
+#### 4.3. Product Review Summary Generation
+
+For each selected product, the system generates a summary from its customer reviews.
+
+The generated summaries are saved in:
+
+`output/day14_product_summaries.csv`
+
+The CSV contains:
+
+| Column | Description |
+|---|---|
+| ProductId | Unique product identifier |
+| Review_Count | Total number of reviews for the product |
+| Summary | Generated summary of customer reviews |
+
+#### 4.4. OpenAI API Integration
+
+The OpenAI API was integrated to generate chatbot responses.
+
+The API key is read from the environment variable:
+
+`OPENAI_API_KEY`
+
+The chatbot uses the `gpt-4o-mini` model to answer customer questions.
+
+The API key is not hardcoded in the Python source code.
+
+#### 4.5. Product Support Chatbot
+
+An interactive customer support chatbot was implemented using the OpenAI API.
+
+The chatbot uses three main sources of information:
+
+1. Product metadata from the reviews dataset.
+2. Generated product review summaries.
+3. Product and store policies from `product_policy.txt`.
+
+The selected product information and review summary are combined with the policy document to create the chatbot's context.
+
+#### 4.6. Prompt Template
+
+A system prompt is used to define the chatbot's behavior.
+
+The prompt instructs the chatbot to:
+
+- Answer using the provided product information and policies.
+- Avoid inventing product details or store policies.
+- Clearly mention when requested information is unavailable.
+- Provide helpful and professional responses.
+
+This helps ground chatbot answers in the supplied context.
+
+#### 4.7. Conversation History
+
+The chatbot maintains conversation history using a message list.
+
+Each user message and assistant response is appended to the conversation.
+
+The previous messages are passed along with the next request so the chatbot can maintain context throughout the current session.
+
+The conversation history is maintained in memory and is not permanently stored after the program exits.
+
+### 5. Results and Evaluation
+
+The implementation generates product-wise summaries for the five products with the highest number of reviews.
+
+The generated summaries contain:
+
+- Product ID
+- Total review count
+- Summarized customer feedback
+
+The chatbot uses the product information, generated summaries, and sample store policies to answer customer questions.
+
+The generated summary results are stored in:
+
+`output/day14_product_summaries.csv`
+
+### 6. Generated Models and Outputs
+
+**Models (`models/`):**
+
+- `models/day14_summarization/` – Saved pretrained DistilBART model and tokenizer.
+
+**Outputs (`output/`):**
+
+| File | Description |
+|---|---|
+| `output/day14_product_summaries.csv` | Product-wise summaries generated from customer reviews. |
+
+### 7. Day 14 Project File Structure
+
+The following files and directories were used or generated during Day 14:
+
+```text
+RetailMind_AI/
+│
+├── data/
+│   ├── Reviews.csv
+│   └── product_policy.txt
+│
+├── src/
+│   └── Day14_llm_apps.py
+│
+├── models/
+│   └── day14_summarization/
+│
+└── output/
+    └── day14_product_summaries.csv
+```
+
+**Note:** The downloaded summarization model is stored locally under `models/day14_summarization/`. Model files are excluded from GitHub to avoid committing large pretrained weights.
+
+### 8. Execution Environment and Installation
+
+The implementation can be executed using Google Colab or VS Code.
+
+Install the required libraries:
+
+```bash
+pip install pandas transformers==4.57.1 torch openai
+```
+
+The implementation uses PyTorch for the summarization pipeline.
+
+The summarization pipeline explicitly uses the PyTorch framework to avoid TensorFlow/Keras compatibility issues.
+
+#### 8.1. OpenAI API Configuration
+
+Set your OpenAI API key as an environment variable.
+
+**Windows PowerShell:**
+
+```powershell
+$env:OPENAI_API_KEY="your_api_key"
+```
+
+Do not hardcode or upload your API key to GitHub.
+
+### 9. Execution Steps
+
+1. Ensure that `Reviews.csv` is available inside the `data/` directory.
+2. Create the `product_policy.txt` file with sample product and store policy information.
+3. Install the required Python libraries.
+4. Set the `OPENAI_API_KEY` environment variable.
+5. Execute the script:
+
+```bash
+python src/Day14_llm_apps.py
+```
+
+6. The script loads the customer reviews dataset.
+7. It loads or downloads the pretrained summarization model.
+8. It summarizes reviews for the top five products.
+9. It saves the generated summaries in the `output/` directory.
+10. Enter a product ID when prompted to start the chatbot.
+11. Ask product-related or policy-related questions.
+12. Type `exit` to end the conversation.
+
+### 10. Important Implementation Notes
+
+#### 10.1. Transformers Compatibility
+
+During implementation, the latest Transformers version caused compatibility issues with the summarization pipeline.
+
+The implementation was adjusted to use:
+
+- `transformers==4.57.1`
+- `framework="pt"` to explicitly select PyTorch.
+
+This avoided relying on TensorFlow/Keras for summarization.
+
+#### 10.2. Model Storage
+
+Hugging Face normally caches downloaded models outside the project directory.
+
+To maintain the project structure, the pretrained model and tokenizer are explicitly saved under:
+
+`models/day14_summarization/`
+
+#### 10.3. API Dependency
+
+Unlike the local Hugging Face summarization model, chatbot responses require an active internet connection and a valid OpenAI API key.
+
+OpenAI API usage may incur charges depending on usage and account pricing.
+
+### 11. Key Learning Outcomes
+
+- Understanding Large Language Model applications.
+- Summarizing customer reviews using pretrained transformer models.
+- Generating product-wise review summaries.
+- Integrating external LLM APIs into Python applications.
+- Understanding prompt engineering and context grounding.
+- Building an interactive product support chatbot.
+- Maintaining conversation history during a chat session.
+- Saving and reusing pretrained models locally.
+
+### 12. Conclusion
+
+Day 14 provided practical experience with Large Language Model applications.
+
+A pretrained DistilBART model was used to summarize customer reviews, while the OpenAI API was integrated to develop a product support chatbot.
+
+The implementation explored review summarization, prompt engineering, context grounding, API integration, conversation history, and local model persistence.
+
+This completed the Day 14 LLM application implementation in the RetailMind AI project.
+
+
+---
+
 
 
 ---------------------------------------------------------------
@@ -1811,7 +2113,7 @@ python src/Day8_explainable_vision.py
 
 ## Author
 
-**ARYAN MULE**
+**ANAS AHSAN**
 
 
 ---
