@@ -2572,6 +2572,150 @@ By combining CLIP image-text embeddings with Text-to-Speech technology, the syst
 
 ----------------------------------------------------------
 
+## Day 18 – RAG Foundations and Vector Database
+
+### Objective
+
+To build a searchable knowledge base for RetailMind AI using product metadata and store policies.
+
+The implementation focuses on converting documents into embeddings, storing them in a vector database, and retrieving relevant information through semantic search.
+
+### Technologies Used
+
+- Python
+- Pandas
+- Sentence Transformers
+- `all-MiniLM-L6-v2`
+- FAISS (Facebook AI Similarity Search)
+- LangChain
+- NumPy
+- Google Colab (T4 GPU)
+
+### Dataset
+
+**Fashion Product Images Dataset and Store Policy Documents**
+
+The existing Fashion Product Images dataset and project policy document were reused.
+
+- `styles.csv` – Contains product metadata such as product ID, product name, article type, usage, and season.
+- `product_policy.txt` – Contains store policies and information used to build the knowledge base.
+
+### Implementation
+
+#### 1. Collect Product and Policy Information
+
+Loaded product metadata from `styles.csv` using Pandas.
+
+Each product was converted into a text document containing its name, category, usage, and season.
+
+The existing `product_policy.txt` file was also loaded and added to the document collection.
+
+#### 2. Document Chunking
+
+Used LangChain's `RecursiveCharacterTextSplitter` to divide documents into smaller chunks.
+
+Configuration:
+
+- Chunk Size: 500 characters
+- Chunk Overlap: 50 characters
+
+Chunking helps divide longer documents into manageable passages while retaining some context between consecutive chunks.
+
+#### 3. Generate Text Embeddings
+
+Used the pretrained Sentence Transformer model:
+
+`sentence-transformers/all-MiniLM-L6-v2`
+
+The model converts each text chunk into a numerical vector representing its semantic meaning.
+
+The embeddings were normalized before storing them in the vector database.
+
+#### 4. Build FAISS Vector Database
+
+Used FAISS to create a searchable vector database from the generated document embeddings.
+
+The database stores:
+- Document embeddings
+- Original text chunks
+- Associated metadata, including product IDs and product names
+
+The vector database was saved locally in the project directory for reuse.
+
+#### 5. Persistent Vector Storage
+
+Saved the FAISS database using LangChain's `save_local()` method.
+
+The implementation checks whether an existing FAISS database is available. If it exists, the database is loaded instead of generating all embeddings again.
+
+This avoids unnecessary embedding generation during subsequent executions.
+
+#### 6. Semantic Search
+
+Implemented semantic search using FAISS similarity retrieval.
+
+The system accepts a natural language query, converts it into an embedding, and retrieves the top 5 most relevant document chunks.
+
+Example query:
+
+`blue casual shirt for men`
+
+The retrieved results include product information and similarity scores.
+
+### Results
+
+**Dataset Processing**
+
+| Metric | Result |
+|---|---:|
+| Product records loaded | 44,417 |
+| Total source documents | 44,418 |
+| Total chunks created | 44,427 |
+| Search results retrieved | 5 |
+
+**Sample Semantic Search Results**
+
+Query: `blue casual shirt for men`
+
+| Product Name | Similarity Score |
+|---|---:|
+| Mr. Men Men Turquoise Blue Printed T-shirt | 0.6248 |
+| Mr.Men Men's Strong Blue T-shirt | 0.6199 |
+| Mr. Men Printed Blue T-shirt | 0.6114 |
+| Mr. Men Printed Blue T-shirt | 0.6114 |
+| Mr. Men Printed Blue T-shirt | 0.6114 |
+
+### Generated Outputs
+
+The following files were generated:
+
+| File | Description |
+|---|---|
+| `vector_store/day18_faiss/index.faiss` | Stores the FAISS vector index |
+| `vector_store/day18_faiss/index.pkl` | Stores document and metadata mappings |
+| `output/day18_search_results.csv` | Stores semantic search results |
+
+### Execution Environment
+
+The implementation was executed using Google Colab with a Tesla T4 GPU.
+
+The pretrained Sentence Transformer model was downloaded from Hugging Face and used to generate embeddings without additional model training.
+
+The FAISS vector database was persisted in Google Drive so that it could be reused in subsequent executions.
+
+### Conclusion
+
+Day 18 successfully establishes the knowledge base foundation for RetailMind AI.
+
+Product metadata and store policy documents were converted into embeddings and stored in a persistent FAISS vector database.
+
+Semantic search enables the retrieval of relevant product and policy information based on the meaning of user queries.
+
+This vector database will serve as the retrieval foundation for the RAG-based assistant developed in the upcoming stages.
+
+
+------------------------------------------------------------------
+
 
 
 
