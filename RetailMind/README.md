@@ -2237,6 +2237,206 @@ This completed the Day 15 implementation of the RetailMind AI project.
 --------------------------------
 
 
+## Day 16 – Image Variations & Promotional Video Generation
+
+### Objective
+
+The objective of Day 16 was to explore image-to-image generation using a pretrained Stable Diffusion model and create multiple visual variations of an existing fashion product image.
+
+The implementation focuses on:
+
+- Reusing the pretrained Stable Diffusion model from Day 15.
+- Generating product image variations using Image-to-Image (Img2Img) generation.
+- Experimenting with different strength and guidance-scale values.
+- Comparing the generated variations.
+- Creating a short promotional video using the original image and generated variations.
+
+### Environment and Execution
+
+The implementation was executed using **Google Colab with a GPU runtime**.
+
+Since the local development machine does not have a dedicated GPU, Google Colab was used for image generation.
+
+Google Drive was mounted to access the project files and reuse the pretrained Stable Diffusion model downloaded during Day 15.
+
+**Execution Environment:**
+- Platform: Google Colab
+- Hardware: NVIDIA GPU (T4, when available)
+- Framework: PyTorch
+- Image Generation Library: Hugging Face Diffusers
+- Model: Pretrained Stable Diffusion v1.5
+
+### Technologies Used
+
+- Python
+- PyTorch
+- Hugging Face Diffusers
+- Stable Diffusion v1.5
+- Pandas
+- Pillow (PIL)
+- OpenCV
+- NumPy
+- Google Colab
+- Google Drive
+
+### Dataset and Input Image
+
+The existing Fashion Product Images dataset was reused.
+
+**Dataset Files:**
+- `data/fashion-product-images-small/styles.csv`
+- `data/fashion-product-images-small/image1/`
+
+The product metadata was used to identify the product and construct the generation prompt.
+
+**Selected Product:**
+
+| Field | Value |
+|---|---|
+| Product ID | 15970 |
+| Product Name | Turtle Check Men Navy Blue Shirt |
+| Category | Shirts |
+| Usage | Casual |
+| Season | Fall |
+| Original Image | `15970.jpg` |
+
+The original product image was resized to 512 × 512 pixels before passing it to the image-to-image pipeline.
+
+### Implementation
+
+**1. Loading the Pretrained Model**
+
+The Stable Diffusion model saved during Day 15 was reused through the `StableDiffusionImg2ImgPipeline`.
+
+No new model was trained or downloaded specifically for Day 16.
+
+**Model Directory:**
+
+`models/day15_stable_diffusion/`
+
+**2. Image-to-Image Generation**
+
+The original product image and a descriptive text prompt were passed to the Img2Img pipeline.
+
+Unlike text-to-image generation, image-to-image generation uses an existing image as the starting point and modifies it according to the provided prompt.
+
+**3. Strength Parameter**
+
+The strength parameter controls how much the original image is modified during generation.
+
+Three strength values were tested:
+
+`[0.35, 0.55, 0.75]`
+
+- Lower strength preserves more details from the original image.
+- Higher strength allows greater visual changes.
+
+**4. Guidance Scale**
+
+The guidance scale controls how closely the generated image follows the text prompt.
+
+Two values were tested:
+
+`[6.5, 7.5]`
+
+**5. Generation Configuration**
+
+| Parameter | Value |
+|---|---|
+| Product ID | 15970 |
+| Image Size | 512 × 512 |
+| Strength Values | 0.35, 0.55, 0.75 |
+| Guidance Scale | 6.5, 7.5 |
+| Inference Steps | 30 |
+| Random Seed | 42 |
+| Total Variations | 6 |
+
+A fixed random seed of 42 was used to improve reproducibility.
+
+**6. Image Variation Generation**
+
+Different combinations of strength and guidance scale were used to generate six variations of the same product image.
+
+| Strength | Guidance Scale |
+|---:|---:|
+| 0.35 | 6.5 |
+| 0.35 | 7.5 |
+| 0.55 | 6.5 |
+| 0.55 | 7.5 |
+| 0.75 | 6.5 |
+| 0.75 | 7.5 |
+
+**7. Promotional Video Generation**
+
+OpenCV was used to create a short promotional slideshow video.
+
+The video combines:
+- Original product image.
+- Six generated image variations.
+
+Each image is displayed for approximately two seconds, creating a simple promotional presentation of the product.
+
+This is a slideshow-style video created from static images, not AI-generated motion.
+
+### Generated Outputs
+
+All generated files are stored inside the `output/` directory.
+
+| File | Description |
+|---|---|
+| `output/day16_variations/` | Contains six generated product image variations |
+| `output/day16_variation_results.csv` | Stores generation parameters and variation details |
+| `output/day16_promo_video.mp4` | Promotional slideshow video created using OpenCV |
+
+**Generated Variation Files:**
+
+- `variation_s0.35_g6.5.png`
+- `variation_s0.35_g7.5.png`
+- `variation_s0.55_g6.5.png`
+- `variation_s0.55_g7.5.png`
+- `variation_s0.75_g6.5.png`
+- `variation_s0.75_g7.5.png`
+
+### Execution Steps
+
+1. Open Google Colab.
+2. Select a GPU runtime.
+3. Mount Google Drive.
+4. Navigate to the RetailMind AI project directory.
+5. Ensure the pretrained model from Day 15 is available.
+6. Ensure the Fashion Product Images dataset is available.
+7. Execute the script:
+
+```python
+%run src/Day16_image_variations_video.py
+```
+
+8. The script generates six image variations.
+9. The variation details are saved in CSV format.
+10. Open the generated promotional video from the `output/` directory.
+
+### Important Observations
+
+- Image-to-image generation reuses an existing image as its starting point.
+- Lower strength values preserve more of the original image.
+- Higher strength values allow more noticeable visual changes.
+- Guidance scale influences how closely the output follows the prompt.
+- A fixed seed helps with reproducibility.
+- The pretrained Stable Diffusion model from Day 15 can be reused for multiple image-generation tasks.
+- Google Colab GPU execution was used because the local machine does not have a dedicated GPU.
+
+### Conclusion
+
+Day 16 extended the Stable Diffusion implementation from Day 15 by introducing image-to-image generation.
+
+The implementation generated six product image variations using different strength and guidance-scale combinations. OpenCV was then used to combine the original image and generated variations into a short promotional slideshow video.
+
+This module provided practical experience with Img2Img generation, parameter experimentation, image variation, and basic video creation using Python.
+
+This completed the Day 16 implementation of the RetailMind AI project.
+
+------------------------------------
+
 
 
 
@@ -2379,7 +2579,7 @@ python src/Day8_explainable_vision.py
 
 ## Author
 
-**ARYAN MULE**
+**ANAS AHSAN**
 
 
 ---
