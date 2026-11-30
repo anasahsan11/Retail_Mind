@@ -2716,6 +2716,215 @@ This vector database will serve as the retrieval foundation for the RAG-based as
 
 ------------------------------------------------------------------
 
+## Day 19 – RAG Pipeline and Grounded Question Answering
+
+### 1. Objective
+
+To extend the Day 18 RAG foundation into a complete question-answering pipeline using Retrieval-Augmented Generation (RAG).
+
+The system retrieves relevant product and policy information from the existing FAISS vector database and uses Google Gemini to generate context-based answers.
+
+### 2. Dataset Information
+
+**Dataset:** Fashion Product Images Dataset and Store Policy Documents
+
+Reused the Day 18 knowledge base created from:
+
+- `styles.csv` – Product metadata such as name, category, usage, and season.
+- `product_policy.txt` – Store policy information.
+
+Existing vector database:
+
+```text
+vector_store/day18_faiss/
+```
+
+No new dataset or vector database was created.
+
+### 3. Technologies and Libraries Used
+
+- Python
+- LangChain
+- FAISS
+- Sentence Transformers
+- `all-MiniLM-L6-v2`
+- Google Gemini
+- `langchain-google-genai`
+- `langchain-core`
+
+### 4. Implementation
+
+#### 4.1 Load Existing Vector Database
+
+Loaded the Day 18 FAISS database using the same embedding model:
+
+`sentence-transformers/all-MiniLM-L6-v2`
+
+This avoids regenerating embeddings and rebuilding the vector database.
+
+#### 4.2 Semantic Retrieval
+
+Used FAISS similarity search to retrieve the top 5 relevant document chunks for each user question.
+
+Configuration:
+
+- Top K: 5
+- Relevance Threshold: 0.30
+
+Only documents meeting the relevance threshold are passed to the generation stage.
+
+#### 4.3 Gemini-Based Answer Generation
+
+Integrated Google Gemini through LangChain's `ChatGoogleGenerativeAI`.
+
+A prompt template instructs Gemini to:
+
+- Answer using only retrieved context.
+- Avoid inventing product information or policies.
+- Mention supporting source numbers.
+- Return a fallback response when information is unavailable.
+
+The generated answer and supporting sources are displayed to the user.
+
+#### 4.4 Save Question-Answer Interactions
+
+Implemented a file-saving function to store each interaction, including:
+
+- User question
+- Generated answer
+- Supporting source content
+- Relevance scores
+
+Interactions are appended to a text file without overwriting previous records.
+
+### 5. Results and Evaluation
+
+**Test Query:**
+
+```text
+Show me blue casual shirts for men.
+```
+
+**Generated Answer:**
+
+- Basics Men Blue Checked Shirt (Product ID: 41610)
+- Basics Men Blue Shirt (Product ID: 41589)
+
+**Additional Query:**
+
+```text
+What is the usage and season of this product?
+```
+
+| Product | Usage | Season |
+|---|---|---|
+| Basics Men Blue Checked Shirt | Casual | Summer |
+| Basics Men Blue Shirt | Casual | Summer |
+
+The pipeline successfully loaded the FAISS database, retrieved relevant documents, and generated answers using Gemini.
+
+### 6. Generated Models and Outputs
+
+No new model was trained or saved.
+
+**Reused Vector Database:**
+
+```text
+vector_store/day18_faiss/
+```
+
+**Generated Output:**
+
+| File | Description |
+|---|---|
+| `day19_rag_answers.txt` | Stores questions, generated answers, supporting sources, and relevance scores |
+
+### 7. Day 19 Project File Structure
+
+```text
+RetailMind_AI/
+│
+├── src/
+│   ├── Day18_rag_vector_database.py
+│   └── Day19_rag_pipeline.py
+│
+├── vector_store/
+│   └── day18_faiss/
+│       ├── index.faiss
+│       └── index.pkl
+│
+├── output/
+│   ├── day18_search_results.csv
+│   └── day19_rag_answers.txt
+│
+├── requirements.txt
+└── README.md
+```
+
+### 8. Execution Environment and Installation
+
+- Environment: Local Windows system using VS Code.
+- Python Version: 3.12.10
+- Execution Device: CPU for embedding generation.
+- Gemini API key configured through the `GOOGLE_API_KEY` environment variable.
+
+Required additional dependency:
+
+```text
+langchain-google-genai
+```
+
+### 9. Execution Steps
+
+Activate the virtual environment:
+
+```powershell
+.venv\Scripts\activate
+```
+
+Configure the Gemini API key:
+
+```powershell
+$env:GOOGLE_API_KEY="YOUR_GEMINI_API_KEY"
+```
+
+Run the script:
+
+```powershell
+python src/Day19_rag_pipeline.py
+```
+
+Type `exit` to stop the assistant.
+
+### 10. Important Implementation Notes
+
+- Reused the Day 18 FAISS vector database.
+- Used the same embedding model for query embeddings.
+- Retrieved five documents per query.
+- Applied a relevance threshold of 0.30.
+- Gemini generates answers using the retrieved context.
+- A fallback response is provided when relevant information is unavailable.
+- Question-answer interactions are saved using append mode.
+- No additional model training or vector database creation is performed.
+
+### 11. Key Learning Outcomes
+
+- Understanding the complete RAG workflow.
+- Integrating FAISS retrieval with an LLM.
+- Performing semantic search with relevance filtering.
+- Creating context-aware prompts.
+- Integrating Google Gemini with LangChain.
+- Generating grounded answers with source references.
+- Saving chatbot interactions.
+
+### 12. Conclusion
+
+Day 19 successfully extends the existing RAG foundation into a question-answering pipeline for RetailMind AI.
+
+By combining FAISS, Sentence Transformers, LangChain, and Google Gemini, the system retrieves relevant product information and generates natural-language answers grounded in the available knowledge base.
+
+
+---------------------------------------------------------------
 
 
 
