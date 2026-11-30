@@ -1969,9 +1969,275 @@ This completed the Day 14 LLM application implementation in the RetailMind AI pr
 
 ---
 
+# Day 15 – Marketing Image Generation using Stable Diffusion
+
+### 1. Objective
+
+The objective of Day 15 was to explore text-to-image generation using a pretrained Stable Diffusion model and generate marketing images for fashion products using product metadata.
+
+The implementation focuses on:
+
+- Loading a pretrained Stable Diffusion model.
+- Creating dynamic prompts using product metadata.
+- Applying negative prompts to avoid unwanted image characteristics.
+- Controlling image generation using guidance scale.
+- Using fixed random seeds for reproducible generation.
+- Saving generated marketing images and prompt details.
+
+### 2. Dataset Information
+
+**Dataset:** Fashion Product Images Dataset
+
+The implementation uses the existing Fashion Product Images dataset.
+
+**Dataset file:**
+
+`data/fashion-product-images-small/styles.csv`
+
+The following product metadata fields were used to construct prompts:
+
+| Column | Description |
+|---|---|
+| id | Unique product ID |
+| productDisplayName | Product name |
+| articleType | Product category |
+| usage | Product usage or style |
+| season | Product season |
+
+The CSV file contained some malformed rows with inconsistent numbers of fields. These rows were skipped during loading using Pandas' Python CSV parser with `on_bad_lines="warn"`.
+
+The original dataset was not modified.
+
+### 3. Technologies and Libraries Used
+
+- Python
+- PyTorch
+- Hugging Face Diffusers
+- Transformers
+- Accelerate
+- Safetensors
+- Pandas
+- Stable Diffusion v1.5
+- Google Colab
+- Google Drive
+
+### 4. Implementation
+
+#### 4.1. Loading the Pretrained Model
+
+The pretrained Stable Diffusion v1.5 model was loaded using the Hugging Face Diffusers library.
+
+The model was loaded using FP16 precision (`torch.float16`) to reduce GPU memory usage.
+
+The model was saved locally inside the project's models directory in Google Drive so that it could be reused without downloading it again.
+
+**Model directory:**
+
+`models/day15_stable_diffusion/`
+
+#### 4.2. Product Metadata-Based Prompt Generation
+
+Instead of manually writing a separate prompt for every product, prompts were dynamically constructed using product metadata.
+
+The following fields were used:
+
+- Product name
+- Article type
+- Usage
+- Season
+
+**Example product:**
+
+| Field | Value |
+|---|---|
+| Product ID | 15970 |
+| Product Name | Turtle Check Men Navy Blue Shirt |
+| Category | Shirts |
+| Usage | Casual |
+| Season | Fall |
+
+**Generated prompt:**
+
+```text
+Professional marketing photograph of Turtle Check Men Navy Blue Shirt,
+Shirts, Casual style, Fall collection, premium product photography,
+studio lighting, attractive composition, realistic details
+```
+
+#### 4.3. Negative Prompting
+
+Negative prompts were used to discourage unwanted visual characteristics in generated images.
+
+**Example negative prompt:**
+
+```text
+blurry, low quality, distorted, deformed, watermark, text
+```
+
+#### 4.4. Guidance Scale
+
+The guidance scale was set to `7.5`.
+
+It controls how closely the generated image follows the text prompt.
+
+#### 4.5. Fixed Seed
+
+A fixed random seed of `42` was used during image generation.
+
+This helps make image generation reproducible when the same model, prompt, and generation settings are used.
+
+#### 4.6. Image Generation
+
+The Stable Diffusion pipeline generated images using:
+
+- 30 inference steps
+- Guidance scale: 7.5
+- Random seed: 42
+- Negative prompting
+- GPU execution
+
+#### 4.7. Saving Generated Outputs
+
+Generated marketing images were saved inside the `output/` directory.
+
+A CSV prompt library was also created to store product details and the prompts used for generation.
+
+### 5. Results and Evaluation
+
+The first marketing image was generated for:
+
+**Product:** Turtle Check Men Navy Blue Shirt
+
+**Product ID:** 15970
+
+**Generated image:**
+
+`output/day15_product_15970_seed_42.png`
+
+The prompt information was saved in:
+
+`output/day15_prompt_library.csv`
+
+A separate test image was also generated while verifying the Stable Diffusion pipeline:
+
+`output/day15_test_image.png`
+
+### 6. Generated Models and Outputs
+
+**Models (`models/`):**
+
+- `models/day15_stable_diffusion/` – Saved pretrained Stable Diffusion v1.5 model.
+
+**Outputs (`output/`):**
+
+| File | Description |
+|---|---|
+| `output/day15_test_image.png` | Test image generated while verifying the Stable Diffusion pipeline. |
+| `output/day15_product_15970_seed_42.png` | Generated marketing image for product ID 15970 using seed 42. |
+| `output/day15_prompt_library.csv` | Stores product details and the prompts used for image generation. |
+
+### 7. Day 15 Project File Structure
+
+The following files and directories were used or generated during Day 15:
+
+```text
+RetailMind_AI/
+│
+├── data/
+│   └── fashion-product-images-small/
+│       └── styles.csv
+│
+├── src/
+│   └── Day15_diffusion_marketing.py
+│
+├── models/
+│   └── day15_stable_diffusion/
+│
+└── output/
+    ├── day15_test_image.png
+    ├── day15_product_15970_seed_42.png
+    └── day15_prompt_library.csv
+```
+
+**Note:** The Stable Diffusion model was downloaded and saved in Google Drive during Colab execution. The large pretrained model files are not intended to be committed to GitHub. The local project can retain `models/.gitkeep` while the model remains in Google Drive.
+
+### 8. Execution Environment and Installation
+
+The implementation was developed and executed using **Google Colab with a GPU runtime**.
+
+Since the local development machine did not have a dedicated GPU, Google Colab was used to run Stable Diffusion efficiently.
+
+Google Drive was mounted in Colab to access the RetailMind AI project files and persist generated models and outputs.
+
+**Execution environment:**
+
+- Platform: Google Colab
+- Hardware: NVIDIA GPU (T4, when available)
+- Framework: PyTorch
+- Image generation library: Hugging Face Diffusers
+- Pretrained model: Stable Diffusion v1.5
+
+Install the required libraries in the Google Colab environment:
+
+```bash
+pip install -U diffusers transformers accelerate safetensors
+```
+
+PyTorch was used for GPU execution. Google Colab's GPU-compatible PyTorch environment was used.
+
+### 9. Execution Steps
+
+1. Open Google Colab.
+2. Create a notebook.
+3. Select a GPU runtime.
+4. Mount Google Drive.
+5. Navigate to the RetailMind AI project directory.
+6. Install the required libraries.
+7. Authenticate with Hugging Face if required for model access.
+8. Execute the Python script:
+
+```python
+%run src/Day15_diffusion_marketing.py
+```
+
+9. Enter a valid product ID when prompted.
+10. The generated image and prompt information are saved in the `output/` directory.
+
+### 10. Important Implementation Notes
+
+- Stable Diffusion is a pretrained text-to-image generative model.
+- Product metadata can be converted into descriptive prompts for marketing image generation.
+- Negative prompts help discourage unwanted image characteristics.
+- Guidance scale controls the influence of the text prompt on the generated image.
+- Fixed seeds help reproduce generation results.
+- GPU execution significantly reduces image generation time compared with CPU execution.
+- Google Colab and Google Drive were used because the local machine did not have a dedicated GPU.
+
+### 11. Key Learning Outcomes
+
+- Understanding text-to-image generation using diffusion models.
+- Loading and using pretrained Stable Diffusion models.
+- Creating dynamic prompts from structured product metadata.
+- Understanding positive and negative prompting.
+- Controlling image generation using guidance scale and random seeds.
+- Executing generative AI models using GPU environments.
+- Saving and reusing pretrained models.
+- Managing generated images and prompt information.
+
+### 12. Conclusion
+
+Day 15 provided practical experience with text-to-image generation using Stable Diffusion.
+
+A pretrained diffusion model was integrated with the Fashion Product Images dataset to generate marketing images using dynamically constructed product prompts.
+
+The implementation also explored negative prompting, guidance scale, fixed seeds, model persistence, and output management.
+
+This completed the Day 15 implementation of the RetailMind AI project.
+
+--------------------------------
 
 
----------------------------------------------------------------
+
 
 
 
@@ -2113,7 +2379,7 @@ python src/Day8_explainable_vision.py
 
 ## Author
 
-**ANAS AHSAN**
+**ARYAN MULE**
 
 
 ---
