@@ -2437,6 +2437,140 @@ This completed the Day 16 implementation of the RetailMind AI project.
 
 ------------------------------------
 
+## Day 17 – TTS Voice and Multimodal Product Search
+
+### Objective
+
+To enhance the RetailMind AI assistant with voice-based responses and multimodal product search using pretrained deep learning models.
+
+This implementation covers:
+- Converting text-based support replies into speech using Text-to-Speech (TTS).
+- Generating image and text embeddings using CLIP.
+- Searching products using natural language descriptions.
+- Searching products using input images.
+- Retrieving the most similar products using cosine similarity.
+
+### Technologies Used
+
+- Python
+- PyTorch
+- Hugging Face Transformers
+- CLIP (`openai/clip-vit-base-patch32`)
+- MMS TTS (`facebook/mms-tts-eng`)
+- NumPy
+- Pandas
+- Pillow
+- SciPy
+- Google Colab (T4 GPU)
+
+### Dataset
+
+**Fashion Product Images Dataset**
+
+The existing Fashion Product Images dataset was reused.
+
+- `styles.csv` – Contains product metadata such as product ID, product name, article type, usage, and season.
+- `image1/` – Contains product images used for image embedding generation and image-based search.
+
+### Implementation
+
+#### 1. CLIP Model Loading
+
+Loaded the pretrained CLIP model (`openai/clip-vit-base-patch32`) using Hugging Face Transformers.
+
+The model was used to generate embeddings for both product images and their corresponding text descriptions.
+
+#### 2. Product Catalog Processing
+
+Loaded product information from `styles.csv` and matched product IDs with their corresponding images.
+
+Products with missing images were skipped.
+
+A total of 44,417 product records were loaded, and matching images were processed to generate embeddings.
+
+#### 3. Image and Text Embeddings
+
+CLIP generated two types of embeddings:
+
+- **Image Embeddings:** Numerical representations of product images.
+- **Text Embeddings:** Numerical representations of product descriptions created using product metadata.
+
+Both embeddings were normalized and saved in a compressed NumPy file for reuse.
+
+#### 4. Text-Based Product Search
+
+Implemented natural language product search.
+
+Example query:
+
+`blue casual shirt`
+
+The query was converted into a text embedding and compared against the catalog's image embeddings.
+
+Cosine similarity was used to retrieve the top 5 matching products.
+
+#### 5. Image-Based Product Search
+
+Implemented image-based product retrieval.
+
+An input product image was converted into an image embedding and compared against the catalog's text embeddings.
+
+The system returned the top 5 products based on similarity scores.
+
+#### 6. Text-to-Speech (TTS)
+
+Loaded the pretrained MMS English TTS model (`facebook/mms-tts-eng`).
+
+The support reply text was converted into a speech waveform and saved as a WAV audio file.
+
+This demonstrates voice-based delivery of customer support responses.
+
+### Results
+
+**Text Search Example**
+
+Query: `blue casual shirt`
+
+The system successfully retrieved relevant products, including:
+
+- Turtle Check Men Navy Blue Shirt
+- Quechua Men Sweat Proof Blue T-shirt
+- Quechua Men Sweat Proof Grey T-shirt
+- Puma Men Grey Leaping Cat T-shirt
+- Reebok Men Track Pants
+
+**Image Search Example**
+
+Input image: Product ID `15970`
+
+The system correctly retrieved `Turtle Check Men Navy Blue Shirt` as the top matching product with a similarity score of approximately `0.3393`.
+
+### Generated Outputs
+
+The following files were generated inside the `output/` directory:
+
+| File | Description |
+|---|---|
+| `day17_catalog_embeddings.npz` | Stores image and text embeddings with product metadata |
+| `day17_text_search_results.csv` | Results of text-based product search |
+| `day17_image_search_results.csv` | Results of image-based product search |
+| `day17_support_reply.wav` | Generated speech for the support reply |
+
+### Execution Environment
+
+The implementation was executed using Google Colab with a Tesla T4 GPU.
+
+Pretrained models were downloaded from Hugging Face and used for inference without additional model training.
+
+The generated catalog embeddings were saved and reused for subsequent searches, avoiding repeated embedding generation.
+
+### Conclusion
+
+Day 17 successfully demonstrates voice-based response generation and multimodal product retrieval in RetailMind AI.
+
+By combining CLIP image-text embeddings with Text-to-Speech technology, the system supports both text-based and image-based product searches along with speech generation for customer support responses.
+
+----------------------------------------------------------
 
 
 
