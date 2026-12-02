@@ -112,6 +112,8 @@ RetailMind_AI/
 │   ├── Day16_image_variations_video.py
 │   ├── Day17_tts_multimodal_search.py
 │   ├── Day18_rag_vector_database.py
+│   |── Day19_rag_pipeline.py
+│   └── Day20_advanced_rag_rerank_evaluate.py
 │
 ├── models/
 │   ├── day1_logistic_regression_churn.joblib
@@ -180,6 +182,9 @@ RetailMind_AI/
 │   ├── day17_image_search_results.csv
 │   ├── day17_support_reply.wav
 │   ├── day18_search_results.csv
+│   |── day19_rag_answers.txt
+│   ├── day20_rag_evaluation.csv
+│   └── day20_best_config.txt
 │   │
 ├── vector_store/
 │   └── day18_faiss/
@@ -2926,6 +2931,212 @@ By combining FAISS, Sentence Transformers, LangChain, and Google Gemini, the sys
 
 ---------------------------------------------------------------
 
+
+## Day 20 – Advanced RAG: Hybrid Retrieval, Re-ranking and Evaluation
+
+### 1. Objective
+
+The objective of Day 20 was to improve the existing Day 19 RAG pipeline using advanced retrieval techniques and evaluate its performance.
+
+The main tasks were:
+- Implement Hybrid Retrieval using BM25 and FAISS.
+- Apply Cross-Encoder re-ranking to improve document relevance.
+- Create a small manually curated Q&A evaluation dataset.
+- Evaluate the RAG pipeline using RAGAS metrics.
+- Compare Day 19 and Day 20 configurations and save the best configuration.
+
+### 2. Dataset Information
+
+The same knowledge base created during Day 18 was reused.
+
+**Source files:**
+- `data/fashion-product-images-small/styles.csv`
+- `data/product_policy.txt`
+
+**Existing vector database:**
+- `vector_store/day18_faiss/`
+
+No new dataset or vector database was created.
+
+A small manually curated Q&A dataset was also created inside the Python script for evaluation.
+
+### 3. Technologies and Libraries Used
+
+- Python
+- LangChain
+- FAISS – Vector Database
+- BM25 – Keyword-based Retrieval
+- Sentence Transformers – Text Embeddings
+- Cross-Encoder – Document Re-ranking
+- Hugging Face – Pre-trained Models
+- Gemini API – Answer Generation
+- RAGAS – RAG Evaluation
+- Pandas – Evaluation Results
+
+### 4. Implementation
+
+#### 4.1 Hybrid Retrieval
+
+Combined two retrieval techniques:
+
+- BM25 retrieves documents based on keyword matching.
+- FAISS retrieves documents based on semantic similarity.
+
+The retrieved documents are combined and duplicate documents are removed.
+
+#### 4.2 Cross-Encoder Re-ranking
+
+A pre-trained Cross-Encoder model (`cross-encoder/ms-marco-MiniLM-L-6-v2`) was used to rank retrieved documents according to their relevance to the user's question.
+
+The top 5 documents are selected for answer generation.
+
+#### 4.3 Q&A Dataset and RAGAS Evaluation
+
+Created a small manually curated evaluation dataset containing product-related questions and reference answers.
+
+RAGAS was used to evaluate two metrics:
+
+- **Faithfulness:** Measures whether the generated answer is supported by the retrieved context.
+- **Answer Relevancy:** Measures how relevant the generated answer is to the user's question.
+
+The Day 19 vector-search baseline and Day 20 hybrid retrieval with re-ranking were prepared for comparison.
+
+#### 4.4 Configuration Comparison
+
+The evaluation scores are used to compare both configurations.
+
+The configuration with the higher average of Faithfulness and Answer Relevancy is selected and saved as the best configuration.
+
+### 5. Results and Evaluation
+
+The following components were successfully loaded:
+
+- Existing Day 18 FAISS database.
+- Sentence Transformer embedding model.
+- Cross-Encoder re-ranking model.
+- Gemini integration.
+
+The evaluation execution was attempted, but Gemini returned a `503 UNAVAILABLE` error due to temporary model capacity limitations.
+
+As a result:
+
+- Complete baseline evaluation was not obtained.
+- Day 20 evaluation was not completed.
+- Final comparison scores are unavailable.
+- The best configuration could not be verified.
+
+No evaluation scores or performance improvements are claimed.
+
+### 6. Generated Models and Outputs
+
+**Models used:**
+- Existing Day 18 Sentence Transformer embedding model.
+- `cross-encoder/ms-marco-MiniLM-L-6-v2`
+- Gemini API model.
+
+No new model was trained.
+
+**Expected output files:**
+
+| File | Description |
+|---|---|
+| `output/day20_rag_evaluation.csv` | Comparison of Day 19 and Day 20 evaluation scores |
+| `output/day20_best_config.txt` | Selected retrieval configuration and evaluation scores |
+
+These files are generated only after successful completion of the evaluation. Their successful generation has not yet been verified.
+
+### 7. Day 20 Project File Structure
+
+```text
+RetailMind_AI/
+│
+├── src/
+│   └── Day20_advanced_rag_rerank_evaluate.py
+│
+├── vector_store/
+│   └── day18_faiss/
+│       ├── index.faiss
+│       └── index.pkl
+│
+├── output/
+│   ├── day18_search_results.csv
+│   ├── day19_rag_answers.txt
+│   ├── day20_rag_evaluation.csv
+│   └── day20_best_config.txt
+│
+├── requirements.txt
+└── README.md
+```
+
+*Note: Day 20 output files are expected outputs and should be added to the actual structure after successful execution.*
+
+### 8. Execution Environment and Installation
+
+**Environment:**
+- Operating System: Windows
+- IDE: VS Code
+- Python: 3.12.10
+- Execution: Local Python virtual environment
+
+Additional dependencies used:
+
+```bash
+pip install rank_bm25 sentence-transformers ragas==0.4.4
+```
+
+Gemini API integration was reused from Day 19 through the `langchain-google-genai` package.
+
+The API key was configured using an environment variable.
+
+### 9. Execution Steps
+
+1. Activate the virtual environment:
+
+```powershell
+.venv\Scripts\activate
+```
+
+2. Configure the Gemini API key:
+
+```powershell
+$env:GOOGLE_API_KEY="YOUR_API_KEY"
+```
+
+3. Execute the Day 20 script:
+
+```powershell
+python src/Day20_advanced_rag_rerank_evaluate.py
+```
+
+### 10. Important Implementation Notes
+
+- The existing Day 18 FAISS database is reused.
+- The same embedding model from Day 18 is used for vector retrieval.
+- BM25 and FAISS results are combined for hybrid retrieval.
+- Cross-Encoder re-ranking selects the most relevant documents.
+- RAGAS evaluates Faithfulness and Answer Relevancy.
+- Gemini is used for answer generation and evaluation, so API availability and usage limits can affect execution.
+- The evaluation was not completed because of a Gemini 503 availability error.
+
+### 11. Key Learning Outcomes
+
+- Understanding the difference between keyword-based and semantic retrieval.
+- Combining BM25 and FAISS for Hybrid Retrieval.
+- Understanding how Cross-Encoders improve document ranking.
+- Creating a manually curated Q&A evaluation dataset.
+- Understanding RAGAS evaluation metrics.
+- Comparing retrieval configurations using evaluation scores.
+
+### 12. Conclusion
+
+Day 20 focused on improving the existing RAG pipeline through Hybrid Retrieval and Cross-Encoder re-ranking.
+
+The retrieval components and required models were successfully loaded. RAGAS evaluation and configuration comparison were prepared, but the complete execution remained pending due to Gemini API availability limitations.
+
+This day introduced advanced retrieval techniques and the importance of evaluating RAG systems using measurable quality metrics.
+
+
+--------------------------------------------------------------------------------------
 
 
 # Installation and Execution
