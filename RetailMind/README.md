@@ -3352,6 +3352,228 @@ This extends the assistant beyond question answering and provides the foundation
 
 
 
+## Day 22 – Multi-Agent Orchestration
+
+### 1. Objective
+
+The objective of Day 22 was to extend RetailMind AI into a multi-agent system where specialised agents collaborate to handle end-to-end retail support requests.
+
+The main tasks were:
+
+- Create specialised Support, Order and Inventory agents.
+- Build a workflow using LangGraph.
+- Implement shared state for passing information between agents.
+- Add a supervisor to decide agent routing.
+- Handle multi-step requests involving multiple agents.
+- Combine agent results into one final response.
+
+### 2. Dataset Information
+
+The same dataset and knowledge base from previous days were reused.
+
+**Dataset:**
+- UCI Online Retail II – `data/online_retail_II.xlsx`
+
+**Existing knowledge base:**
+- `data/fashion-product-images-small/styles.csv`
+- `data/product_policy.txt`
+
+**Existing vector database:**
+- `vector_store/day18_faiss/`
+
+No new dataset or vector database was created.
+
+### 3. Technologies and Libraries Used
+
+- Python
+- LangGraph
+- LangChain
+- Gemini API
+- LangChain Google GenAI
+- Pandas
+- Sentence Transformers
+- FAISS
+- Pydantic
+
+### 4. Implementation
+
+#### 4.1 Shared State and Workflow
+
+Created a shared state using `TypedDict` to maintain the user's question, agent results and final answer.
+
+Used LangGraph's `StateGraph` to define the multi-agent workflow.
+
+#### 4.2 Specialised Agents
+
+Created three specialised agents:
+
+- **Order Agent:** Handles order and invoice lookups using the existing Day 21 order tool.
+- **Inventory Agent:** Handles product and stock-code lookups using the existing Day 21 inventory tool.
+- **Support Agent:** Handles product information and store-policy questions using the existing RAG search tool.
+
+#### 4.3 Supervisor and Routing
+
+Created a supervisor using Gemini structured output.
+
+The supervisor analyses the user's request and selects the required agents.
+
+Conditional routing and LangGraph's `Send` mechanism pass the request to the selected agents.
+
+#### 4.4 Multi-Agent Execution
+
+Multiple agents can execute for a single user request.
+
+Their results are collected in the shared state using an annotated list.
+
+The final supervisor combines all agent results and generates one response for the user.
+#### 4.5 Multi-Agent Workflow Architecture
+
+The following diagram illustrates how the supervisor coordinates specialised agents.
+
+```mermaid
+flowchart TD
+    A([User Request]) --> B[Supervisor / Router]
+
+    B --> C[Order Agent]
+    B --> D[Inventory Agent]
+    B --> E[Support Agent]
+
+    C --> G[Shared Results]
+    D --> G
+    E --> G
+
+    G --> H[Supervisor: Combine Results]
+    H --> I([Final Response])
+```
+
+### 5. Results and Evaluation
+
+The multi-agent orchestration workflow was successfully implemented and executed.
+
+The system supports:
+
+- Individual order lookups.
+- Individual inventory lookups.
+- Product and store-policy questions through RAG.
+- Requests requiring multiple specialised agents.
+- Shared result collection.
+- Combined final responses.
+
+The workflow was tested successfully, demonstrating coordination between specialised agents.
+
+### 6. Generated Models and Outputs
+
+**Models reused:**
+- Existing Gemini API model.
+- `sentence-transformers/all-MiniLM-L6-v2`
+- Existing Day 18 FAISS vector database.
+
+No new model was trained.
+
+No separate output files were generated. The final responses are displayed directly in the terminal.
+
+### 7. Day 22 Project File Structure
+
+```text
+RetailMind_AI/
+│
+├── data/
+│   ├── online_retail_II.xlsx
+│   ├── fashion-product-images-small/
+│   └── product_policy.txt
+│
+├── src/
+│   ├── Day21_ai_agents_tool_use.py
+│   └── Day22_multi_agent_orchestration.py
+│
+├── vector_store/
+│   └── day18_faiss/
+│       ├── index.faiss
+│       └── index.pkl
+│
+├── README.md
+├── requirements.txt
+└── .gitignore
+```
+
+### 8. Execution Environment and Installation
+
+**Environment:**
+- Operating System: Windows
+- IDE: VS Code
+- Python: 3.12.10
+- Execution: Local Python virtual environment
+
+Additional dependencies:
+
+```bash
+pip install langgraph langchain
+```
+
+The existing Gemini, LangChain, FAISS and Hugging Face dependencies from previous days were reused.
+
+### 9. Execution Steps
+
+1. Activate the virtual environment:
+
+```powershell
+.venv\Scripts\activate
+```
+
+2. Install the required dependencies:
+
+```powershell
+pip install langgraph langchain
+```
+
+3. Configure the Gemini API key:
+
+```powershell
+$env:GOOGLE_API_KEY="YOUR_API_KEY"
+```
+
+4. Run the Day 22 script:
+
+```powershell
+python src/Day22_multi_agent_orchestration.py
+```
+
+5. Enter questions involving orders, inventory or product support.
+
+6. Type `exit` to stop the assistant.
+
+### 10. Important Implementation Notes
+
+- Existing Day 21 tools are reused instead of creating duplicate implementations.
+- The Day 18 FAISS database is reused for RAG-based support.
+- Gemini acts as the supervisor and makes routing decisions.
+- LangGraph manages workflow execution and agent coordination.
+- Shared state maintains information between workflow nodes.
+- Multiple specialised agents can execute in parallel.
+- The final supervisor combines their results.
+- No additional models or output files are required.
+
+### 11. Key Learning Outcomes
+
+- Understanding Multi-Agent Systems.
+- Learning LangGraph and StateGraph.
+- Creating specialised agents.
+- Understanding shared state and result aggregation.
+- Implementing conditional routing.
+- Using the Send mechanism for parallel agent execution.
+- Understanding supervisor-based orchestration.
+- Building multi-step AI workflows.
+
+### 12. Conclusion
+
+Day 22 extended RetailMind AI from a single-agent tool-using assistant into a multi-agent orchestration system.
+
+By combining specialised Support, Order and Inventory agents through LangGraph, the system can handle multi-step retail requests and combine information from multiple sources into one response.
+
+This establishes the foundation for more advanced coordinated AI workflows in the upcoming project increments.
+
+
+-------------------------------------------------------------------------------------
 
 
 
